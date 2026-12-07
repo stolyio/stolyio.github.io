@@ -1,6 +1,6 @@
 /* Offline support. Network first and always revalidated, so people get the newest version right away, with a saved copy as backup. */
-var CACHE = "stoly-v3";
-var FILES = ["./", "index.html", "stoly.html", "stoly-data.js", "faces.js", "democracy.html", "social.html", "fliers.html", "games.html", "music.html", "mindspace.html", "storyboard.html", "play.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+var CACHE = "stoly-v4";
+var FILES = ["./", "index.html", "stoly.html", "stoly-data.js", "stoly-places.js", "faces.js", "democracy.html", "social.html", "fliers.html", "games.html", "music.html", "mindspace.html", "storyboard.html", "play.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

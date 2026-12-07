@@ -132,6 +132,12 @@
   dialog { border: 3px solid var(--ink); border-radius: 16px; background: var(--bg); color: var(--ink); padding: 16px; width: min(94vw, 540px); max-height: 92vh; overflow-y: auto; }
   dialog::backdrop { background: var(--bg); }
   dialog h2 { margin: 0 0 8px; }
+  dialog h3 { margin: 12px 0 2px; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  dialog details { margin: 4px 0; border-top: 2px solid var(--ink); }
+  dialog summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+  #sp-find { margin: 6px 0 4px; border-radius: 999px; }
+  .crumb a { text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
   .row { display: grid; gap: 4px; margin: 8px 0; }
   .row label { font-weight: 700; font-size: 0.9rem; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -213,16 +219,50 @@
 <dialog id="spaces" aria-labelledby="sph">
   <h2 id="sph">Spaces</h2>
   <p class="fine">Every space has the same split: half theirs, half everyone's.</p>
-  <div id="spList" class="chips"></div>
+  <input id="sp-find" type="search" placeholder="Find a country, state or city" aria-label="Find a space" autocomplete="off">
+  <div id="spList"></div>
   <div class="row"><label for="sp-name">Make a new space</label><input id="sp-name" maxlength="24" placeholder="a name, a school, a crew"></div>
   <div class="acts"><button id="sp-make">Make it</button><button id="sp-close" class="ghost">Close</button></div>
 </dialog>
 
-<script src="stoly-data.js?v=20261207h"></script>
+<script src="stoly-data.js?v=20261207i"></script>
+<script src="stoly-places.js?v=20261207i"></script>
 <script>
 (function () {
   "use strict";
   var D = window.STOLY, REPO = "stolyio/stolyio.github.io";
+
+  // ---------- places: continents, countries, states and provinces come from stoly-places.js ----------
+  // Each row becomes a space that lives on its parent's half, and its capital becomes a place on its own half.
+  var PARENT = {}, PLNAME = {}, PLKIDS = {}, PLCONT = [];
+  (function () {
+    var P = window.STOLY_PLACES; if (!P) return;
+    var have = {}; D.tribes.forEach(function (t) { have[t.id] = 1; });
+    function tribe(id, label) { if (!have[id]) { have[id] = 1; D.tribes.push({ id: id, label: label }); } }
+    tribe("capitals", "Capitals");
+    var gr = {}; P.groups.forEach(function (g) { gr[g[0]] = g; tribe(g[0], g[1]); });
+    P.continents.forEach(function (c) { PLNAME[c[0]] = c[1]; PARENT[c[0]] = "globe"; PLCONT.push(c[0]); });
+    var THE = { "United States": 1, "United Kingdom": 1, "United Arab Emirates": 1, "Netherlands": 1, "Bahamas": 1, "Gambia": 1, "Philippines": 1, "Maldives": 1, "Comoros": 1, "Seychelles": 1, "Marshall Islands": 1, "Solomon Islands": 1, "Central African Republic": 1, "Dominican Republic": 1, "Republic of the Congo": 1, "Democratic Republic of the Congo": 1, "Northern Mariana Islands": 1, "U.S. Virgin Islands": 1 };
+    function the(name) { return THE[name] ? "the " + name : name; }
+    P.spaces.forEach(function (s) {
+      var id = s[0], name = s[1], par = s[2], g = gr[s[3]], cap = s[4], x = s[5] || {};
+      PLNAME[id] = name; PARENT[id] = par; (PLKIDS[par] = PLKIDS[par] || []).push(id);
+      var caps = !cap ? [] : typeof cap === "string" ? [[cap, ""]] : cap;
+      var page = [["Wikipedia: " + name, "https://en.wikipedia.org/wiki/" + (x.wiki || encodeURI(name.replace(/ /g, "_")))]];
+      var blurb = x.full || (g[2] + "." + (caps.length ? " Its capital is " + caps[0][0] + "." : "") + (x.note ? " " + x.note : ""));
+      var node = { id: id, name: name, tribe: g[0], kind: g[3], blurb: blurb, tags: ["place"], href: "stoly.html#" + id, space: par, src: page };
+      if (x.dates) node.dates = x.dates;
+      D.nodes.push(node);
+      caps.forEach(function (c, i) {
+        var cid = id + "-cap" + (caps.length > 1 ? i + 1 : "");
+        D.nodes.push({ id: cid, name: c[0], tribe: "capitals", kind: "place", blurb: c[0] + " is the " + (c[1] || "capital") + " of " + the(name) + ".", tags: ["place"], space: id, src: page });
+        if (i > 0) D.links.push({ a: id + "-cap1", b: cid, t: "tie" });
+      });
+    });
+    // spaces that already existed now sit inside a state or a country
+    var ADOPT = { umich: "us-mi", detroit: "us-mi", osu: "us-oh", athens: "co-gr", florence: "co-it" };
+    D.nodes.forEach(function (n) { if (ADOPT[n.id]) { n.parent = ADOPT[n.id]; PARENT[n.id] = ADOPT[n.id]; } });
+  })();
   var NS = "http://www.w3.org/2000/svg";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -264,7 +304,8 @@
   }
 
   // ---------- spaces ----------
-  var BASE = ["globe", "hercules", "umich", "osu", "detroit", "athens", "florence"];
+  var MAIN = ["globe", "hercules", "umich", "osu", "detroit", "athens", "florence"];
+  var BASE = MAIN.concat(Object.keys(PLNAME));
   var SPACE_NAMES = { globe: "Nebula", hercules: "Hercules" };
   function getSpaces() { try { return JSON.parse(store("stolySpaces") || "[]"); } catch (e) { return []; } }
   function getMine() { try { return JSON.parse(store("stolyMine") || "[]"); } catch (e) { return []; } }
@@ -279,18 +320,22 @@
     var c = getSpaces().filter(function (s) { return s.id === h; })[0];
     return c ? c.id : "globe";
   }
+  // a person from Tennessee is also from the United States, but not from North America
+  function inHome(n, sp) { if (!n.home) return false; for (var i = 0; i < n.home.length; i++) { var h = n.home[i], k = 0; while (h && k++ < 8) { if (/^ct-/.test(h)) break; if (h === sp) return true; h = PARENT[h]; } } return false; }
   function dn(n) { return n.nolabel ? "Unlabeled" : n.name; }
-  function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
+  function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; if (PLNAME[id]) return PLNAME[id]; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
 
   // ---------- characters ----------
-  var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, leader: 30, athlete: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
-  var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", leader: "leader", athlete: "athlete", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
+  var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, leader: 30, athlete: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, country: 30, region: 28, tradition: 23, campus: 30, event: 30, you: 32 };
+  var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", leader: "leader", athlete: "athlete", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", country: "country", region: "state or region", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
   var SPECIAL = { angel: "halo", devil: "horns", demon: "horns" };
   // nobody sits in the center of any space. A space is the tab you are in, so its own character is not drawn on its own map.
   // The main tab is the Nebula. Its left half is Hercules, and the right half is everyone. Hercules has a tab too, with the Nebula on the left.
   var LEFTNAME = { globe: "Hercules", hercules: "Nebula" };
   function leftName(id) { return LEFTNAME[id] || spaceName(id); }
+  var PLURAL = /(States|Emirates|Islands|Netherlands|Bahamas|Philippines|Maldives|Seychelles|Comoros)$/;
+  function halfName(id) { var s = leftName(id); return (PLURAL.test(s) ? s + "'" : s + "'s") + " half"; }
   var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
@@ -398,7 +443,7 @@
       // a space inside this one (like umich inside the Nebula) is drawn on this space's half, in its own group
       if (!n.hub && n.parent === sp) { n.side = -1; n.tribe = "inside"; }
       if (n.hub) n.tribe = "hub";
-      if (n.home && n.home.indexOf(sp) >= 0) { n.side = -1; n.tribe = n.homeTribe || "locals"; }
+      if (inHome(src, sp)) { n.side = -1; n.tribe = n.homeTribe || "locals"; }
       nodes.push(n); byId[n.id] = n;
     }
     D.nodes.forEach(function (n) { if (n.space && n.space !== sp) return; if (n.only && n.only !== sp) return; add(n, false); });
@@ -530,8 +575,9 @@
     });
     drawPositions(); drawRegions();
     if (!nodes.some(function (n) { return n.side < 0 && !n.hub; })) { $("#ghost").style.display = "block"; $("#ghost").textContent = "This half is waiting for you. Make a character and tick the box to put it here."; } else { $("#ghost").style.display = "none"; }
-    $("#pillL").textContent = leftName(space) + "'s half";
-    $("#crumb").textContent = "/ " + spaceName(space);
+    $("#pillL").textContent = halfName(space);
+    var up = PARENT[space];
+    $("#crumb").innerHTML = "/ " + (up ? '<a href="#' + esc(up) + '">' + esc(spaceName(up)) + "</a> / " : "") + esc(spaceName(space));
     document.title = spaceName(space) + " | Stoly | IdeaHub";
   }
   function drawPositions() {
@@ -541,7 +587,7 @@
   }
   function drawRegions() {
     while (gReg.firstChild) gReg.removeChild(gReg.firstChild); while (gRt.firstChild) gRt.removeChild(gRt.firstChild);
-    var groups = united ? [{ id: "u-l", label: leftName(space) + "'s half", side: -1, test: function (n) { return n.side < 0; } }, { id: "u-r", label: "Everyone", side: 1, test: function (n) { return n.side > 0; } }, { id: "u-y", label: "You", side: 0, test: function (n) { return n.tribe === "you"; } }] : tribesUsed.map(function (t) { return { id: t.id, label: t.label, side: t.side, test: function (n) { return n.tribe === t.id; } }; });
+    var groups = united ? [{ id: "u-l", label: halfName(space), side: -1, test: function (n) { return n.side < 0; } }, { id: "u-r", label: "Everyone", side: 1, test: function (n) { return n.side > 0; } }, { id: "u-y", label: "You", side: 0, test: function (n) { return n.tribe === "you"; } }] : tribesUsed.map(function (t) { return { id: t.id, label: t.label, side: t.side, test: function (n) { return n.tribe === t.id; } }; });
     groups.forEach(function (t) {
       var mem = nodes.filter(function (n) { return !n.hub && t.test(n); }); if (!mem.length) return;
       var cx = 0, cy = 0; mem.forEach(function (n) { cx += n.x; cy += n.y; }); cx /= mem.length; cy /= mem.length;
@@ -666,7 +712,7 @@
     svg.classList.add("has-sel");
     var nb = {}; links.forEach(function (L) { var on = L.a === n || L.b === n; L.el.classList.toggle("on", on); if (on) { nb[L.a.id] = 1; nb[L.b.id] = 1; } });
     nodes.forEach(function (m) { m.el.classList.toggle("sel", m === n); m.el.classList.toggle("nb", !!nb[m.id] && m !== n); });
-    var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? leftName(space) + "'s half" : "Everyone's half";
+    var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? halfName(space) : "Everyone's half";
     var tr = tribesUsed.filter(function (t) { return t.id === n.tribe; })[0];
     var h = '<h2>' + esc(dn(n)) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
     if (n.blurb) h += "<p>" + esc(n.blurb) + "</p>";
@@ -696,7 +742,7 @@
   }
 
   // ---------- tribes ----------
-  function tribeSide(t) { return t.side < 0 ? leftName(space) + "'s half" : t.side > 0 ? "Everyone's half" : "Yours"; }
+  function tribeSide(t) { return t.side < 0 ? halfName(space) : t.side > 0 ? "Everyone's half" : "Yours"; }
   function selectTribe(id) {
     var t = tribesUsed.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     clearSel();
@@ -721,7 +767,7 @@
   function tribeList() {
     clearSel();
     var h = "<h2>Tribes</h2><p>A tribe is a group that gives something and gets something. Tap one to see who is in it. The point is to unite.</p>";
-    [[-1, leftName(space) + "'s half"], [1, "Everyone's half"], [0, "Yours"]].forEach(function (pair) {
+    [[-1, halfName(space)], [1, "Everyone's half"], [0, "Yours"]].forEach(function (pair) {
       var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
       h += "<h3>" + esc(pair[1]) + '</h3><div class="chips">' + ts.map(function (t) { return '<button class="ghost" data-t="' + esc(t.id) + '">' + esc(t.label) + " (" + t.n + ")</button>"; }).join("") + "</div>";
     });
@@ -789,7 +835,7 @@
     var m = id ? getMine().filter(function (x) { return x.id === id; })[0] : null;
     if (m) { editing = m.id; $("#mk-name").value = m.name; $("#mk-role").value = m.role || "Spark"; $("#mk-gives").value = m.gives || ""; $("#mk-gets").value = m.gets || ""; $("#mk-blurb").value = m.blurb || ""; var lk = m.look || {}; $("#mk-shape").value = lk.shape || 42; $("#mk-eyes").value = lk.eyes || 2; $("#mk-mouth").value = lk.mouth || 0; $("#mk-acc").value = lk.acc != null ? lk.acc : 4; $("#mk-spots").value = lk.spots || 0; $("#mk-link").value = (m.links || []).map(function (i) { return byId[i] ? byId[i].name : ""; }).filter(Boolean).join(", "); $("#mk-pin").checked = !!m.pin; }
     else { $("#mk-name").value = ""; $("#mk-gives").value = ""; $("#mk-gets").value = ""; $("#mk-blurb").value = ""; $("#mk-link").value = ""; $("#mk-role").selectedIndex = 0; randomLook(); $("#mk-pin").checked = BASE.indexOf(space) < 0; }
-    $("#mk-pinl").textContent = "Put it in " + leftName(space) + "'s half (only in this space)";
+    $("#mk-pinl").textContent = "Put it in " + halfName(space) + " (only in this space)";
     previewMaker(); maker.showModal(); $("#mk-name").focus();
   }
   function randomLook() { $("#mk-shape").value = 1 + Math.floor(Math.random() * 200); $("#mk-eyes").value = 2; $("#mk-mouth").value = Math.floor(Math.random() * MOUTHS); var ok = ACC.map(function (a, i) { return i; }).filter(function (i) { return !OUT[ACC[i]]; }); $("#mk-acc").value = ok[Math.floor(Math.random() * ok.length)]; $("#mk-spots").value = Math.floor(Math.random() * 4); }
@@ -827,12 +873,30 @@
 
   // ---------- spaces dialog, list view, help ----------
   var dlg = $("#spaces");
-  $("#bSpaces").onclick = function () {
-    var all = BASE.map(function (i) { return { id: i, name: spaceName(i) }; }).concat(getSpaces());
-    $("#spList").innerHTML = all.map(function (s) { return '<button class="' + (s.id === space ? "" : "ghost") + '" data-sp="' + esc(s.id) + '">' + esc(s.name) + "</button>"; }).join("");
+  function spObj(id) { return { id: id, name: spaceName(id) }; }
+  function spBtns(list) { return '<div class="chips">' + list.map(function (s) { return '<button class="' + (s.id === space ? "" : "ghost") + '" data-sp="' + esc(s.id) + '">' + esc(s.name) + "</button>"; }).join("") + "</div>"; }
+  function byName(a, b) { return a.name.localeCompare(b.name); }
+  function within(id, root) { var k = 0; while (id && k++ < 8) { if (id === root) return true; id = PARENT[id]; } return false; }
+  function fillSpaces() {
+    var f = $("#sp-find").value.trim().toLowerCase(), h = "", main = MAIN.map(spObj).concat(getSpaces());
+    if (f) {
+      var hits = main.concat(Object.keys(PLNAME).map(function (id) { var o = spObj(id); if (PARENT[id] && PARENT[id] !== "globe") o.name += " (" + spaceName(PARENT[id]) + ")"; return o; })).filter(function (s) { return s.name.toLowerCase().indexOf(f) >= 0; }).sort(byName).slice(0, 80);
+      h = hits.length ? spBtns(hits) : '<p class="fine">Nothing by that name yet. You can make it below.</p>';
+    } else {
+      h = "<h3>Main</h3>" + spBtns(main);
+      if (PLCONT.length) {
+        h += "<h3>Continents</h3>" + spBtns(PLCONT.map(spObj));
+        h += "<h3>Countries</h3>";
+        PLCONT.forEach(function (c) { var kids = (PLKIDS[c] || []).map(spObj).sort(byName); if (kids.length) h += "<details" + (within(space, c) ? " open" : "") + "><summary>" + esc(spaceName(c)) + " (" + kids.length + ")</summary>" + spBtns(kids) + "</details>"; });
+        h += "<h3>Inside countries</h3>";
+        Object.keys(PLKIDS).filter(function (k) { return k.indexOf("co-") === 0; }).map(spObj).sort(byName).forEach(function (c) { var kids = PLKIDS[c.id].map(spObj).sort(byName); h += "<details" + (within(space, c.id) ? " open" : "") + "><summary>" + esc(c.name) + " (" + kids.length + ")</summary>" + spBtns(kids) + "</details>"; });
+      }
+    }
+    $("#spList").innerHTML = h;
     $$("[data-sp]", dlg).forEach(function (b) { b.onclick = function () { dlg.close(); go(b.dataset.sp); }; });
-    dlg.showModal();
-  };
+  }
+  $("#bSpaces").onclick = function () { $("#sp-find").value = ""; fillSpaces(); dlg.showModal(); };
+  $("#sp-find").oninput = fillSpaces;
   $("#sp-close").onclick = function () { dlg.close(); };
   $("#sp-make").onclick = function (e) {
     e.preventDefault(); var name = $("#sp-name").value.trim(); if (!name) { $("#sp-name").focus(); return; }
@@ -850,7 +914,7 @@
   };
   function renderList() {
     var h = "<h1 style=\"margin:4px 0\">" + esc(leftName(space)) + " and everyone</h1><p class=\"fine\">The same map as a plain list. Half theirs, half everyone's.</p>";
-    [[-1, leftName(space) + "'s half"], [0, "Yours"], [1, "Everyone's half"]].forEach(function (pair) {
+    [[-1, halfName(space)], [0, "Yours"], [1, "Everyone's half"]].forEach(function (pair) {
       var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
       h += "<h2>" + esc(pair[1]) + "</h2>";
       ts.forEach(function (t) {
