@@ -58,6 +58,7 @@ window.STOLY = {
     {"id": "rise", "name": "Rise together", "tribe": "sparks", "kind": "idea", "blurb": "Start at the bottom, climb, and bring people with you.", "gives": "A hand up", "gets": "A crew", "tags": ["rise", "community"], "href": "index.html#log-red", "space": "stoly"},
     {"id": "log", "name": "Log", "tribe": "log", "kind": "page", "blurb": "Short notes in the order they happened. Newest first.", "gives": "A running record", "gets": "Corrections", "tags": ["notebooks"], "href": "index.html#log", "space": "stoly"},
     {"id": "l-two-kinds-of-strength", "name": "Two kinds of strength", "tribe": "roots", "kind": "idea", "blurb": "Gathering things, and being at peace with yourself.", "gives": "An idea to chew on", "gets": "Pushback", "tags": ["curiosity"], "href": "index.html#two-kinds-of-strength", "space": "stoly"},
+    {"id": "l-log-ambiguous", "name": "No aliens, everyone ambiguous", "tribe": "log", "kind": "note", "blurb": "Characters you can't pin down.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-ambiguous", "space": "stoly"},
     {"id": "l-log-everything", "name": "Log everything", "tribe": "log", "kind": "note", "blurb": "Every prompt gets a place here.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-everything", "space": "stoly"},
     {"id": "l-log-great", "name": "Doing great", "tribe": "log", "kind": "note", "blurb": "A small check-in.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-great", "space": "stoly"},
     {"id": "l-log-valley", "name": "Ann Arbor, the Valley of Life", "tribe": "log", "kind": "note", "blurb": "A name for a town.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-valley", "space": "stoly"},
@@ -250,6 +251,7 @@ window.STOLY = {
     {"id": "fern", "name": "Fern the Overthinking Houseplant", "tribe": "odd", "kind": "odd", "blurb": "Grows toward the window and then worries about it for days.", "gives": "Fresh air", "gets": "Water, eventually", "tags": ["humor"]}
   ],
   links: [
+    {"a": "l-log-ambiguous", "b": "log", "t": "kin"},
     {"a": "l-log-everything", "b": "log", "t": "kin"},
     {"a": "l-log-great", "b": "log", "t": "kin"},
     {"a": "l-log-valley", "b": "log", "t": "kin"},
@@ -376,6 +378,7 @@ window.STOLY = {
     {"a": "l-log-gucci", "b": "guccimane", "t": "tie"},
     {"a": "l-log-unite", "b": "one", "t": "tie"},
     {"a": "l-log-everything", "b": "l-log-prompt", "t": "tie"},
+    {"a": "l-log-ambiguous", "b": "stoly", "t": "tie"},
     {"a": "l-log-everything", "b": "goal", "t": "tie"},
     {"a": "l-log-great", "b": "one", "t": "tie"},
     {"a": "l-log-bio", "b": "stoly", "t": "tie"},

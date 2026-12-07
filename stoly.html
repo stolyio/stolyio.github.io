@@ -188,7 +188,7 @@
   <div class="row"><label for="mk-blurb">A line about it</label><input id="mk-blurb" maxlength="140"></div>
   <div class="two">
     <div class="row"><label for="mk-shape">Shape</label><input id="mk-shape" type="range" min="1" max="200" value="42"></div>
-    <div class="row"><label for="mk-eyes">Eyes</label><select id="mk-eyes"><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option></select></div>
+    <div class="row" style="display:none"><label for="mk-eyes">Eyes</label><select id="mk-eyes"><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option></select></div>
     <div class="row"><label for="mk-mouth">Mouth</label><select id="mk-mouth"><option value="0">Smile</option><option value="1">Flat</option><option value="2">Oh</option><option value="3">Grin</option><option value="4">Wavy</option><option value="5">Tongue</option></select></div>
     <div class="row"><label for="mk-acc">Extra</label><select id="mk-acc"></select></div>
     <div class="row"><label for="mk-spots">Spots</label><select id="mk-spots"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
@@ -269,6 +269,7 @@
   var KIND = { space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
   var KINDNAME = { space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
+  var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
   var ROLES = { "Spark": "Starts things.", "Wild card": "Surprises everyone, itself included.", "Friendly rival": "Makes everyone better by pushing back.", "Quiet builder": "Does the work nobody sees.", "Storyteller": "Remembers why it matters.", "Peacemaker": "Keeps the table together.", "Scout": "Finds the next thing first." };
@@ -286,9 +287,9 @@
   function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
   function defaultAcc(n, R) {
     if (n.hub) return n.id === "stoly" ? "sprout" : "cap";
-    if (n.id === "goat") return "horns";
-    if (n.kind === "odd") return ["party", "moustache", "propeller", "shades", "antenna", "glasses"][Math.floor(R() * 6)];
-    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "party", campus: "cap", event: "crown", company: "antenna", product: "antenna", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
+    if (n.id === "goat") return "crown";
+    if (n.kind === "odd") return ["party", "shades", "glasses", "cap", "crown", "beret"][Math.floor(R() * 6)];
+    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "party", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
     return m[n.kind] || "none";
   }
   function accessory(a, r, n) {
@@ -313,12 +314,12 @@
   }
   function charSVG(n, r) {
     var look = n.look || {}, R = rng(look.shape != null ? "L" + look.shape : n.id);
-    var lobes = 7 + Math.floor(R() * 4), body = smooth(blobPts(r, lobes, R, n.kind === "note" ? 0.07 : 0.13));
+    var lobes = 7 + Math.floor(R() * 4), body = smooth(blobPts(r, lobes, R, n.kind === "note" ? 0.04 : 0.06));
     var e1 = Math.floor(R() * 5), e2 = Math.floor(R() * 4), m1 = Math.floor(R() * MOUTHS), sp1 = Math.floor(R() * 3), R2 = R;
-    var eyes = look.eyes != null ? +look.eyes : (n.kind === "odd" ? [1, 2, 3, 3][e2] : [1, 2, 2, 2, 3][e1]);
-    if (n.hub) eyes = 2;
+    var eyes = 2;
     var mouth = look.mouth != null ? +look.mouth : m1, spots = look.spots != null ? +look.spots : sp1;
     var acc = look.acc != null ? ACC[+look.acc] || "none" : defaultAcc(n, R);
+    if (OUT[acc]) acc = n.id === "goat" ? "crown" : "none";
     var p = P(r), s = function (v) { return f1(v * r); }, o = "", i;
     var ac = accessory(acc, r, n);
     var ew = r * (eyes === 1 ? .27 : eyes === 2 ? .19 : .15), k = f1(r * .075);
@@ -715,7 +716,7 @@
   var maker = $("#maker"), editing = null;
   function fillMakerOptions() {
     $("#mk-role").innerHTML = Object.keys(ROLES).map(function (r) { return "<option>" + esc(r) + "</option>"; }).join("");
-    $("#mk-acc").innerHTML = ACCNAME.map(function (a, i) { return '<option value="' + i + '">' + esc(a) + "</option>"; }).join("");
+    $("#mk-acc").innerHTML = ACCNAME.map(function (a, i) { return OUT[ACC[i]] ? "" : '<option value="' + i + '">' + esc(a) + "</option>"; }).join("");
     $("#mk-names").innerHTML = nodes.filter(function (n) { return !n.hub; }).map(function (n) { return '<option value="' + esc(n.name) + '">'; }).join("");
   }
   function lookFromForm() { return { shape: +$("#mk-shape").value, eyes: +$("#mk-eyes").value, mouth: +$("#mk-mouth").value, acc: +$("#mk-acc").value, spots: +$("#mk-spots").value }; }
@@ -732,7 +733,7 @@
     $("#mk-pinl").textContent = "Put it in " + spaceName(space) + "'s half (only in this space)";
     previewMaker(); maker.showModal(); $("#mk-name").focus();
   }
-  function randomLook() { $("#mk-shape").value = 1 + Math.floor(Math.random() * 200); $("#mk-eyes").value = 1 + Math.floor(Math.random() * 3); $("#mk-mouth").value = Math.floor(Math.random() * MOUTHS); $("#mk-acc").value = Math.floor(Math.random() * ACC.length); $("#mk-spots").value = Math.floor(Math.random() * 4); }
+  function randomLook() { $("#mk-shape").value = 1 + Math.floor(Math.random() * 200); $("#mk-eyes").value = 2; $("#mk-mouth").value = Math.floor(Math.random() * MOUTHS); var ok = ACC.map(function (a, i) { return i; }).filter(function (i) { return !OUT[ACC[i]]; }); $("#mk-acc").value = ok[Math.floor(Math.random() * ok.length)]; $("#mk-spots").value = Math.floor(Math.random() * 4); }
   $("#mk-rand").onclick = function () { randomLook(); previewMaker(); };
   $("#mk-cancel").onclick = function () { maker.close(); };
   function readForm() {
