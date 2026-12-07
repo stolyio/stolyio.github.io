@@ -218,7 +218,7 @@
   <div class="acts"><button id="sp-make">Make it</button><button id="sp-close" class="ghost">Close</button></div>
 </dialog>
 
-<script src="stoly-data.js?v=20261207f"></script>
+<script src="stoly-data.js?v=20261207h"></script>
 <script>
 (function () {
   "use strict";
@@ -264,8 +264,8 @@
   }
 
   // ---------- spaces ----------
-  var BASE = ["globe", "stoly", "umich", "osu", "detroit", "athens", "florence"];
-  var SPACE_NAMES = { globe: "Nebula" };
+  var BASE = ["globe", "hercules", "umich", "osu", "detroit", "athens", "florence"];
+  var SPACE_NAMES = { globe: "Nebula", hercules: "Hercules" };
   function getSpaces() { try { return JSON.parse(store("stolySpaces") || "[]"); } catch (e) { return []; } }
   function getMine() { try { return JSON.parse(store("stolyMine") || "[]"); } catch (e) { return []; } }
   function getKept() { try { return JSON.parse(store("stolyLinks") || "[]"); } catch (e) { return []; } }
@@ -274,10 +274,10 @@
   var shared = pendingShare();
   function curSpace() {
     var h = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
-    if (shared && /^c=/.test(h)) return store("stolyLast") || "stoly";
+    if (shared && /^c=/.test(h)) { var last = store("stolyLast"); return BASE.indexOf(last) >= 0 ? last : "globe"; }
     if (BASE.indexOf(h) >= 0) return h;
     var c = getSpaces().filter(function (s) { return s.id === h; })[0];
-    return c ? c.id : "stoly";
+    return c ? c.id : "globe";
   }
   function dn(n) { return n.nolabel ? "Unlabeled" : n.name; }
   function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
@@ -287,8 +287,10 @@
   var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", leader: "leader", athlete: "athlete", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
   var SPECIAL = { angel: "halo", devil: "horns", demon: "horns" };
-  // the owner does not sit in the middle: in their own space the center stays empty and they join their half like everyone else
-  var DETACH = { stoly: 1 };
+  // nobody sits in the center of any space. A space is the tab you are in, so its own character is not drawn on its own map.
+  // The main tab is the Nebula. Its left half is Hercules, and the right half is everyone. Hercules has a tab too, with the Nebula on the left.
+  var LEFTNAME = { globe: "Hercules", hercules: "Nebula" };
+  function leftName(id) { return LEFTNAME[id] || spaceName(id); }
   var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
@@ -306,7 +308,6 @@
   }
   function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
   function defaultAcc(n, R) {
-    if (DETACH[n.id]) return "sprout";
     if (n.hub) return n.id === "globe" ? "none" : "cap";
     if (n.id === "goat" || n.id === "martin") return "crown";
     if (SPECIAL[n.id]) return SPECIAL[n.id];
@@ -389,17 +390,18 @@
     tmap.inside = { id: "inside", label: "Spaces inside", space: sp };
     nodes = []; byId = {};
     function add(src, mine) {
+      if (src.id === sp) return;
       var n = {}; for (var k in src) n[k] = src[k];
       n.tags = n.tags || []; n.mine = !!mine;
-      n.hub = n.id === sp && n.kind === "space" && !DETACH[sp];
+      n.hub = false;
       if (n.hub) n.side = 0; else if (n.tribe === "you") n.side = 0; else if (n.space === sp) n.side = -1; else n.side = 1;
       // a space inside this one (like umich inside the Nebula) is drawn on this space's half, in its own group
       if (!n.hub && n.parent === sp) { n.side = -1; n.tribe = "inside"; }
       if (n.hub) n.tribe = "hub";
-      if (DETACH[sp] && n.id === sp) { n.side = -1; n.tribe = "roots"; }
+      if (n.home && n.home.indexOf(sp) >= 0) { n.side = -1; n.tribe = n.homeTribe || "locals"; }
       nodes.push(n); byId[n.id] = n;
     }
-    D.nodes.forEach(function (n) { if (n.space && n.space !== sp) return; add(n, false); });
+    D.nodes.forEach(function (n) { if (n.space && n.space !== sp) return; if (n.only && n.only !== sp) return; add(n, false); });
     if (custom) add({ id: sp, name: custom.name, kind: "space", tribe: "hub", blurb: "A space of its own. The left half is theirs, the right half is everyone's.", gives: "A home for ideas", gets: "Everyone's input", tags: ["community"] }, true);
     getMine().forEach(function (m) { if (!m.space || m.space === sp) { if (m.pin && m.space !== sp) return; add(m, true); } });
     if (!byId[sp]) { add({ id: sp, name: spaceName(sp), kind: "space", tribe: "hub", blurb: "", gives: "", gets: "", tags: [] }, true); }
@@ -413,11 +415,11 @@
     links.forEach(function (l) { l.a.deg++; l.b.deg++; });
     nodes.forEach(function (n) {
       var base = KIND[n.kind] || 24; n.r = n.hub ? 62 : base * (1 + Math.min(n.deg, 10) * 0.035);
-      if (n.side < 0 && sp !== "stoly" && !n.hub) n.r *= 1.2;
+      if (n.side < 0 && sp !== "globe" && !n.hub) n.r *= 1.2;
       n.big = n.hub || n.deg >= 5 || !!BIGKIND[n.kind];
     });
     // the most widely known characters are drawn as big as Stoly, or bigger
-    var ref = byId.stoly ? byId.stoly.r : 48;
+    var ref = 54;
     nodes.forEach(function (n) { if (n.fame && !n.hub) { n.r = Math.max(n.r, ref * (n.fame === 2 ? 1.22 : 1)); n.big = true; } });
     // tribes present
     var cnt = {}; nodes.forEach(function (n) { if (!n.hub) cnt[n.tribe] = (cnt[n.tribe] || 0) + 1; });
@@ -528,7 +530,7 @@
     });
     drawPositions(); drawRegions();
     if (!nodes.some(function (n) { return n.side < 0 && !n.hub; })) { $("#ghost").style.display = "block"; $("#ghost").textContent = "This half is waiting for you. Make a character and tick the box to put it here."; } else { $("#ghost").style.display = "none"; }
-    $("#pillL").textContent = spaceName(space) + "'s half";
+    $("#pillL").textContent = leftName(space) + "'s half";
     $("#crumb").textContent = "/ " + spaceName(space);
     document.title = spaceName(space) + " | Stoly | IdeaHub";
   }
@@ -539,7 +541,7 @@
   }
   function drawRegions() {
     while (gReg.firstChild) gReg.removeChild(gReg.firstChild); while (gRt.firstChild) gRt.removeChild(gRt.firstChild);
-    var groups = united ? [{ id: "u-l", label: spaceName(space) + "'s half", side: -1, test: function (n) { return n.side < 0; } }, { id: "u-r", label: "Everyone", side: 1, test: function (n) { return n.side > 0; } }, { id: "u-y", label: "You", side: 0, test: function (n) { return n.tribe === "you"; } }] : tribesUsed.map(function (t) { return { id: t.id, label: t.label, side: t.side, test: function (n) { return n.tribe === t.id; } }; });
+    var groups = united ? [{ id: "u-l", label: leftName(space) + "'s half", side: -1, test: function (n) { return n.side < 0; } }, { id: "u-r", label: "Everyone", side: 1, test: function (n) { return n.side > 0; } }, { id: "u-y", label: "You", side: 0, test: function (n) { return n.tribe === "you"; } }] : tribesUsed.map(function (t) { return { id: t.id, label: t.label, side: t.side, test: function (n) { return n.tribe === t.id; } }; });
     groups.forEach(function (t) {
       var mem = nodes.filter(function (n) { return !n.hub && t.test(n); }); if (!mem.length) return;
       var cx = 0, cy = 0; mem.forEach(function (n) { cx += n.x; cy += n.y; }); cx /= mem.length; cy /= mem.length;
@@ -558,7 +560,7 @@
   }
   function updateSplit() {
     var l = nodes.filter(function (n) { return n.side < 0; }).length + 1, r = nodes.filter(function (n) { return n.side > 0; }).length;
-    $("#splA").textContent = spaceName(space) + " " + l; $("#splB").textContent = "everyone " + r;
+    $("#splA").textContent = leftName(space) + " " + l; $("#splB").textContent = "everyone " + r;
   }
 
   // ---------- view ----------
@@ -664,7 +666,7 @@
     svg.classList.add("has-sel");
     var nb = {}; links.forEach(function (L) { var on = L.a === n || L.b === n; L.el.classList.toggle("on", on); if (on) { nb[L.a.id] = 1; nb[L.b.id] = 1; } });
     nodes.forEach(function (m) { m.el.classList.toggle("sel", m === n); m.el.classList.toggle("nb", !!nb[m.id] && m !== n); });
-    var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? spaceName(space) + "'s half" : "Everyone's half";
+    var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? leftName(space) + "'s half" : "Everyone's half";
     var tr = tribesUsed.filter(function (t) { return t.id === n.tribe; })[0];
     var h = '<h2>' + esc(dn(n)) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
     if (n.blurb) h += "<p>" + esc(n.blurb) + "</p>";
@@ -694,7 +696,7 @@
   }
 
   // ---------- tribes ----------
-  function tribeSide(t) { return t.side < 0 ? spaceName(space) + "'s half" : t.side > 0 ? "Everyone's half" : "Yours"; }
+  function tribeSide(t) { return t.side < 0 ? leftName(space) + "'s half" : t.side > 0 ? "Everyone's half" : "Yours"; }
   function selectTribe(id) {
     var t = tribesUsed.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     clearSel();
@@ -719,7 +721,7 @@
   function tribeList() {
     clearSel();
     var h = "<h2>Tribes</h2><p>A tribe is a group that gives something and gets something. Tap one to see who is in it. The point is to unite.</p>";
-    [[-1, spaceName(space) + "'s half"], [1, "Everyone's half"], [0, "Yours"]].forEach(function (pair) {
+    [[-1, leftName(space) + "'s half"], [1, "Everyone's half"], [0, "Yours"]].forEach(function (pair) {
       var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
       h += "<h3>" + esc(pair[1]) + '</h3><div class="chips">' + ts.map(function (t) { return '<button class="ghost" data-t="' + esc(t.id) + '">' + esc(t.label) + " (" + t.n + ")</button>"; }).join("") + "</div>";
     });
@@ -787,7 +789,7 @@
     var m = id ? getMine().filter(function (x) { return x.id === id; })[0] : null;
     if (m) { editing = m.id; $("#mk-name").value = m.name; $("#mk-role").value = m.role || "Spark"; $("#mk-gives").value = m.gives || ""; $("#mk-gets").value = m.gets || ""; $("#mk-blurb").value = m.blurb || ""; var lk = m.look || {}; $("#mk-shape").value = lk.shape || 42; $("#mk-eyes").value = lk.eyes || 2; $("#mk-mouth").value = lk.mouth || 0; $("#mk-acc").value = lk.acc != null ? lk.acc : 4; $("#mk-spots").value = lk.spots || 0; $("#mk-link").value = (m.links || []).map(function (i) { return byId[i] ? byId[i].name : ""; }).filter(Boolean).join(", "); $("#mk-pin").checked = !!m.pin; }
     else { $("#mk-name").value = ""; $("#mk-gives").value = ""; $("#mk-gets").value = ""; $("#mk-blurb").value = ""; $("#mk-link").value = ""; $("#mk-role").selectedIndex = 0; randomLook(); $("#mk-pin").checked = BASE.indexOf(space) < 0; }
-    $("#mk-pinl").textContent = "Put it in " + spaceName(space) + "'s half (only in this space)";
+    $("#mk-pinl").textContent = "Put it in " + leftName(space) + "'s half (only in this space)";
     previewMaker(); maker.showModal(); $("#mk-name").focus();
   }
   function randomLook() { $("#mk-shape").value = 1 + Math.floor(Math.random() * 200); $("#mk-eyes").value = 2; $("#mk-mouth").value = Math.floor(Math.random() * MOUTHS); var ok = ACC.map(function (a, i) { return i; }).filter(function (i) { return !OUT[ACC[i]]; }); $("#mk-acc").value = ok[Math.floor(Math.random() * ok.length)]; $("#mk-spots").value = Math.floor(Math.random() * 4); }
@@ -847,8 +849,8 @@
     if (listMode) renderList(); else { applyView(); fit(); }
   };
   function renderList() {
-    var h = "<h1 style=\"margin:4px 0\">" + esc(spaceName(space)) + " and everyone</h1><p class=\"fine\">The same map as a plain list. Half theirs, half everyone's.</p>";
-    [[-1, spaceName(space) + "'s half"], [0, "Yours"], [1, "Everyone's half"]].forEach(function (pair) {
+    var h = "<h1 style=\"margin:4px 0\">" + esc(leftName(space)) + " and everyone</h1><p class=\"fine\">The same map as a plain list. Half theirs, half everyone's.</p>";
+    [[-1, leftName(space) + "'s half"], [0, "Yours"], [1, "Everyone's half"]].forEach(function (pair) {
       var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
       h += "<h2>" + esc(pair[1]) + "</h2>";
       ts.forEach(function (t) {
@@ -916,6 +918,7 @@
   var rs; window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(function () { sizeSky(); if (!listMode) { fit(); } }, 150); });
 
   // ---------- go ----------
+  if (/^#\/?stoly$/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search + "#globe"); } catch (e) {} }
   var first = curSpace();
   build(first);
   sizeSky(); fit(false); applyView(); startStars();
