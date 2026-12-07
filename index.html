@@ -124,6 +124,13 @@
   .tabs button { border: 0; background: none; color: var(--muted); font: inherit; padding: 8px 0 9px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button:hover { color: var(--ink); }
   .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+  /* manage mode */
+  .list.mg li { display: flex; align-items: center; gap: 8px; }
+  .list.mg li > a.row { flex: 1; min-width: 0; }
+  .list li.gone { opacity: 0.45; }
+  .xdel, .mng button { font: inherit; font-size: 0.85rem; cursor: pointer; border: 2px solid var(--blue); background: var(--maize); color: var(--blue); border-radius: 8px; padding: 4px 10px; font-weight: 600; }
+  .mng { background: color-mix(in srgb, var(--maize) 35%, var(--bg)); border: 2px solid var(--blue); border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; font-size: 0.95rem; }
+  .mng button { background: var(--bg); margin: 6px 6px 0 0; }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { margin: 0; padding: 0; }
   .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
@@ -663,6 +670,11 @@
   var sw = document.getElementById("theme");
   var root = document.documentElement;
   var state = { area: "all", q: "" };
+  var HIDE_KEY = "ideahubHidden", hidden = [];
+  try { var hv = JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); if (Array.isArray(hv)) hidden = hv.filter(function (x) { return typeof x === "string"; }).slice(0, 300); } catch (e) {}
+  var manage = /[?&]manage=1(&|$)/.test(location.search);
+  function tid(t) { return t.slug || t.title; }
+  function saveHidden() { try { localStorage.setItem(HIDE_KEY, JSON.stringify(hidden)); } catch (e) {} }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -725,6 +737,7 @@
     var q = state.q.trim().toLowerCase();
     var rows = TOPICS.filter(function (t) {
       if (state.area !== "all" && t.area !== state.area) return false;
+      if (!manage && hidden.indexOf(tid(t)) !== -1) return false;
       if (!q) return true;
       return (t.title + " " + t.blurb + " " + AREAS[t.area].label).toLowerCase().indexOf(q) !== -1;
     });
@@ -733,9 +746,11 @@
       var a = AREAS[t.area];
       var ext = !!t.href;
       var link = ext ? 'class="row ext" href="' + esc(t.href) + '" target="_blank" rel="noopener"' : 'class="row" href="#' + t.slug + '"';
-      return '<li><a ' + link + ' style="--c:' + a.c + '">' + tile(t.area) +
+      var gone = hidden.indexOf(tid(t)) !== -1;
+      return '<li' + (gone ? ' class="gone"' : "") + '><a ' + link + ' style="--c:' + a.c + '">' + tile(t.area) +
         '<span class="txt"><span class="ttl">' + esc(t.title) + '</span><span class="bl">' + esc((t.date ? t.date + " · " : "") + t.blurb) + "</span></span>" +
-        '<span class="chip"><i></i>' + esc(a.label) + "</span></a></li>";
+        '<span class="chip"><i></i>' + esc(a.label) + "</span></a>" +
+        (manage ? '<button type="button" class="xdel" data-id="' + esc(tid(t)) + '">' + (gone ? "Restore" : "Delete") + "</button>" : "") + "</li>";
     }).join("");
   }
 
@@ -755,10 +770,30 @@
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
       '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
+      (manage ? '<div class="mng" id="mng"><b>Manage mode.</b> Delete hides an entry on this device right away. To remove it for everyone, tap Copy list and send me the list.<br><button type="button" id="cp">Copy list</button><button type="button" id="rs">Restore all</button> <span id="cpm"></span></div>' : "") +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
-      '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
+      '<ul class="list' + (manage ? " mg" : "") + '" id="list">' + listHtml() + "</ul></section></div>";
 
+    if (manage) {
+      var lst = document.getElementById("list"), cpm = document.getElementById("cpm");
+      lst.addEventListener("click", function (e) {
+        var b = e.target.closest(".xdel");
+        if (!b) return;
+        var id = b.getAttribute("data-id"), i = hidden.indexOf(id);
+        if (i === -1) hidden.push(id); else hidden.splice(i, 1);
+        saveHidden(); lst.innerHTML = listHtml();
+      });
+      document.getElementById("cp").addEventListener("click", function () {
+        var txt = hidden.length ? hidden.join(" | ") : "(nothing deleted)";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { cpm.textContent = "Copied: " + txt; }, function () { cpm.textContent = txt; });
+        } else cpm.textContent = txt;
+      });
+      document.getElementById("rs").addEventListener("click", function () {
+        hidden = []; saveHidden(); cpm.textContent = ""; lst.innerHTML = listHtml();
+      });
+    }
     var q = document.getElementById("q");
     q.value = state.q;
     q.addEventListener("input", function () {
