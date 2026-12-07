@@ -195,7 +195,6 @@
   .foot { background: var(--blue); color: var(--maize); margin-top: 56px; padding: 26px 0; border-top: 6px solid var(--maize); }
   .foot a { color: var(--maize); }
   a:focus-visible, button:focus-visible, input:focus-visible { outline-color: var(--maize); }
-.mi-invite{border-left:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px;color:var(--ink)}.mi-invite p{margin:0 0 12px}.mi-invite a{display:inline-block;background:#00274c;color:#ffcb05;border-radius:5px;padding:6px 12px;font-weight:600;text-decoration:none}.mi-invite small{display:inline-block;color:var(--muted);margin:5px;font-size:.8rem}
 </style>
 </head>
 <body class="home">
@@ -382,6 +381,11 @@
       href: "games.html"
     },
     {
+      area: "ideas", title: "Storyboard",
+      blurb: "The app idea in six pictures, and a board where everyone's input changes the story.",
+      href: "storyboard.html"
+    },
+    {
       area: "ideas", title: "Play: Hub Catch",
       blurb: "A small game. Catch the falling letters in order to spell IDEAHUB.",
       href: "play.html"
@@ -413,6 +417,24 @@
     },
 
     // Log. Newest first. Everything I send Claude lands here or in a topic above.
+    {
+      slug: "log-year", area: "log", date: "Dec 7, 2026",
+      title: "Give me a year",
+      blurb: "The first project, and the ones that lead up to it.",
+      body: [
+        "My first project will be the best of all time, and many projects will lead up to it. I told Claude: give me a year. Next Christmas, 2027.",
+        "I'm still learning, and I will make it better."
+      ]
+    },
+    {
+      slug: "log-storyboard", area: "log", date: "Dec 7, 2026",
+      title: "Storyboard",
+      blurb: "One word, so I drew it.",
+      body: [
+        "I sent Claude one word: storyboard. I took it as pictures first, so the app idea is now six panels. Then I asked for a board where everyone's input changes the story, and input comes first.",
+        "It's under Ideas. You can suggest a line, vote, and add the top line to the story. For now it lives in your browser and in share links, because a board that everyone edits at once needs a server."
+      ]
+    },
     {
       slug: "log-learning", area: "log", date: "Dec 7, 2026",
       title: "Still learning",
@@ -628,18 +650,6 @@
         "Anytime I send Claude a prompt, it goes on the site, no matter what the prompt is, and Claude interprets me how it wants.",
         "That's how this log gets written."
       ]
-    },
-
-    {
-      slug: "positive-masculinity", area: "ideas", date: "Dec 7, 2026",
-      title: "Positive masculinity",
-      blurb: "A topic I want to learn about and talk about here.",
-      body: [
-        "I added this topic with two words and left the rest open. The notes below are Claude's first pass at what it covers. Edit them, or add your own view.",
-        "The idea, in short: traits often tied to men, like strength, protectiveness, and leadership, can be used in ways that are good for the man and for the people around him. It usually includes taking responsibility, being honest about feelings, asking for help, and treating other people with respect.",
-        "People disagree about the term. Some find it a useful way to talk about healthy habits for men. Others feel the word \"positive\" suggests masculinity is a problem by default, or would rather talk about character without tying it to gender."
-      ],
-      facts: ["Status: first pass, open to edits and other views", "Fits the goal: learn from each other"]
     }
   ];
   // ---------------------------------------------------------------------------
@@ -748,8 +758,7 @@
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
-      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' +
-      "<aside class=\"mi-invite\" aria-labelledby=\"mi-invite-title\"><h2 id=\"mi-invite-title\">Michigan, what would you build?</h2><p>Got a game you wish existed, a question your group chat is split on, or a half-built idea someone else could help finish? Bring it here. A couple of sentences is enough.</p><a href=\"https://github.com/stolyio/stolyio.github.io/issues/new?body=My%20idea%20or%20question%3A%0A%0AThe%20part%20I%E2%80%99d%20love%20someone%20else%E2%80%99s%20take%20on%3A%0A\">Share an idea</a> <small>Public post · GitHub account required</small></aside>" + hubHtml() +
+      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
       '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
