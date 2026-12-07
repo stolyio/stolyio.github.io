@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#ffcb05">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Cpath d='M8 24V9l8 9 8-9v15' fill='none' stroke='%23ffcb05' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stoly">
@@ -139,11 +140,12 @@
   #toast.on { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   #toast button { background: var(--bg); color: var(--ink); border-color: var(--bg); padding: 2px 10px; }
   #ghost { position: absolute; left: 12px; bottom: 54px; z-index: 3; max-width: 230px; font-weight: 700; font-size: 0.9rem; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; background: var(--bg); display: none; }
+  .msym { width: 26px; height: 26px; vertical-align: -6px; margin-right: 7px; display: inline-block; }
 </style>
 </head>
 <body>
 <header class="bar">
-  <a class="mark" href="index.html" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a>
+  <a class="mark" href="index.html" aria-label="IdeaHub home"><svg class="msym" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M8 24V9l8 9 8-9v15" fill="none" stroke="var(--bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="i">Idea</span><span class="h">Hub</span></a>
   <span class="crumb" id="crumb">/ stoly</span>
   <input id="q" type="search" placeholder="Find a character" aria-label="Find a character" autocomplete="off">
   <div class="tools" role="toolbar" aria-label="Tools">

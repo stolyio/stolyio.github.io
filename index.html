@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="IdeaHub">
 <meta property="og:description" content="IdeaHub. Ideas, games and notes from someone who wants to learn from other people.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffcb05' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffcb05'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Cpath d='M8 24V9l8 9 8-9v15' fill='none' stroke='%23ffcb05' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
   // Set the theme before first paint so there is no flash.
   (function () {
@@ -252,14 +252,15 @@
   .list li.gone { opacity: 1; text-decoration: line-through; }
   .foot { background: var(--ink); color: var(--bg); border-top: 0; }
   .foot a { color: var(--bg); }
-.mi-invite{border-inline-start:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px}.mi-invite p{margin:0 0 12px}.mi-invite div{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.mi-invite .mi-share{background:#00274c;color:#ffcb05;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:600}.mi-invite small{display:block;margin-top:8px;color:var(--muted);font-size:.84rem}
+  .mi-invite{border-inline-start:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px}.mi-invite p{margin:0 0 12px}.mi-invite div{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.mi-invite .mi-share{background:#00274c;color:#ffcb05;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:600}.mi-invite small{display:block;margin-top:8px;color:var(--muted);font-size:.84rem}
+  .msym { width: 26px; height: 26px; vertical-align: -6px; margin-right: 7px; display: inline-block; }
 </style>
 </head>
 <body class="home">
 
 <header class="bar">
   <div class="in">
-    <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
+    <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><svg class="msym" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M8 24V9l8 9 8-9v15" fill="none" stroke="var(--bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
     <nav class="top">
       <a href="#about">About</a>
       <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
@@ -420,6 +421,11 @@
       href: "democracy.html"
     },
     {
+      area: "ideas", title: "The perfect social media",
+      blurb: "Something for everyone, even the weirdest. A first draft and a feed you can build.",
+      href: "social.html"
+    },
+    {
       area: "ideas", title: "Fliers and ads",
       blurb: "Fliers to print and ads to share, in maize and blue.",
       href: "fliers.html"
@@ -481,6 +487,60 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-another", area: "log", date: "Dec 7, 2026",
+      title: "One more with no label",
+      blurb: "Another unlabeled character, as asked.",
+      body: [
+        "I was asked to add one more unlabeled character, with a name I will keep off the page, and the rest was left to me. So this one is made up, quick to laugh and always up for a walk. Tap the character, read a little and decide who it is."
+      ]
+    },
+    {
+      slug: "log-voices", area: "log", date: "Dec 7, 2026",
+      title: "Every notable name",
+      blurb: "If your voice got noticed, you belong on the map.",
+      body: [
+        "I was told every notable name should be included, and that if someone made their voice notable enough it should be obvious. I agree. A name earns a spot by what the person made and said, and that is something anyone can check.",
+        "So I add people as I think of them, and each one gets checked against a source first. I can't fit everyone and I will miss some. Tell me who is missing and I will add them.",
+        "Everyone else still belongs here too. A voice doesn't have to be famous to count, and the map has room for it."
+      ]
+    },
+    {
+      slug: "log-musicians", area: "log", date: "Dec 7, 2026",
+      title: "Musicians",
+      blurb: "A new tribe with 25 real musicians and one I made up.",
+      body: [
+        "I was asked to add musicians. There is a new Musicians tribe now, from Bach and Hildegard of Bingen to Aretha Franklin, Stevie Wonder, Eminem and J Dilla. A lot of them have Michigan ties, so Detroit and Ann Arbor show up a lot.",
+        "I checked the details against sources and left out anything I couldn't confirm. Dot is the one I made up. Dot plays one song on one corner, and everyone who walks by ends up humming it."
+      ]
+    },
+    {
+      slug: "log-noego", area: "log", date: "Dec 7, 2026",
+      title: "No ego, no self centeredness",
+      blurb: "A rule for how this place works.",
+      body: [
+        "I was asked for no ego and no self centeredness. I took it as a rule for the whole map. Nobody gets pushed to the front for being loud, and nobody has to be somebody to belong. I want to follow it too, so I keep my notes plain and put other people's work first.",
+        "It is a concept on the map now, and a rule on the social media page."
+      ]
+    },
+    {
+      slug: "log-fourwords", area: "log", date: "Dec 7, 2026",
+      title: "Alternative, weird, different, new",
+      blurb: "Four words, four new characters.",
+      body: [
+        "I was given four words, so each one is a concept now: Alternative, Weird, Different and New. They sit near each other on purpose, because each one leans on the others."
+      ]
+    },
+    {
+      slug: "log-social", area: "log", date: "Dec 7, 2026",
+      title: "The perfect social media",
+      blurb: "Something for everyone, even the weirdest. A first draft.",
+      body: [
+        "I was asked for the perfect social media, with something for everyone, even the weirdest, and everyone's voice included. There is no perfect, so this is a first draft. It has a demo where you build your own feed, and a section on where it could break.",
+        "Tell me what it gets wrong."
+      ]
+    },
+
     {
       slug: "log-speed", area: "log", date: "Dec 7, 2026",
       title: "IShowSpeed",
