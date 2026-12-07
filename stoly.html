@@ -94,7 +94,8 @@
   .ew { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8px; vector-effect: non-scaling-stroke; }
   .pp { fill: var(--ink); }
   .lb { display: block; font: 700 calc(12px * var(--ls, 1)) var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(4px * var(--ls, 1)); stroke-linejoin: round; pointer-events: none; transform: translateY(calc(var(--ry, 20px) + 14px * var(--ls, 1))); }
-  .nd.big .lb, #map.zhi .lb, .nd.sel .lb, .nd.nb .lb, .nd.hit .lb, .nd:hover .lb, .nd:focus-visible .lb { display: block; }
+  .nd.lh .lb { display: none; }
+  .nd.sel .lb, .nd.nb .lb, .nd.hit .lb, .nd:hover .lb, .nd:focus-visible .lb { display: block; }
   .nd.nolabel .lb { display: none !important; }
   .nd.sel .body { stroke-width: 5px; }
   .tip { font: 600 12px var(--sans); fill: var(--ink); }
@@ -273,8 +274,8 @@
   function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
 
   // ---------- characters ----------
-  var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
-  var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
+  var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, leader: 30, athlete: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
+  var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", leader: "leader", athlete: "athlete", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
   var SPECIAL = { angel: "halo", devil: "horns", demon: "horns" };
   var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
@@ -298,7 +299,7 @@
     if (n.id === "goat" || n.id === "martin") return "crown";
     if (SPECIAL[n.id]) return SPECIAL[n.id];
     if (n.kind === "odd") return ["party", "shades", "glasses", "cap", "crown", "beret"][Math.floor(R() * 6)];
-    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "none", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
+    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "none", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", athlete: "cap", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
     return m[n.kind] || "none";
   }
   function accessory(a, r, n) {
@@ -521,6 +522,7 @@
   function drawPositions() {
     nodes.forEach(function (n) { n.el.setAttribute("transform", "translate(" + f1(n.x) + " " + f1(n.y) + ")"); });
     links.forEach(function (L) { L.el.setAttribute("d", curve(L)); });
+    if (typeof scheduleDeclutter === "function") scheduleDeclutter();
   }
   function drawRegions() {
     while (gReg.firstChild) gReg.removeChild(gReg.firstChild); while (gRt.firstChild) gRt.removeChild(gRt.firstChild);
@@ -548,7 +550,34 @@
 
   // ---------- view ----------
   var view = { x: 0, y: 0, k: 1 }, tween = null;
-  function applyView() { world.setAttribute("transform", "translate(" + f1(view.x) + " " + f1(view.y) + ") scale(" + view.k.toFixed(4) + ")"); svg.style.setProperty("--ls", (1 / view.k).toFixed(3)); svg.classList.toggle("zhi", view.k >= 0.75); }
+  // Labels: show the most widely known names first, hide any label that would sit on top of one already shown.
+  // Zoom in and more names appear. A selected, hovered or searched character always shows its name.
+  var lbCtx = document.createElement("canvas").getContext("2d"), lbCache = {}, lbRaf = 0;
+  function lbWidth(t) { if (lbCache[t] == null) { lbCtx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif"; lbCache[t] = lbCtx.measureText(t).width + 8; } return lbCache[t]; }
+  function lbPrio(n) { return (n.hub ? 1e6 : 0) + (n.fame || 0) * 1e4 + (n.big ? 5e3 : 0) + (n.deg || 0) * 10 + n.r / 100; }
+  function declutter() {
+    lbRaf = 0; if (!nodes || !nodes.length) return;
+    var k = view.k, CELL = 64, lg = {}, bg = {};
+    function cells(x0, y0, x1, y1, fn) { for (var gx = Math.floor(x0 / CELL); gx <= Math.floor(x1 / CELL); gx++) for (var gy = Math.floor(y0 / CELL); gy <= Math.floor(y1 / CELL); gy++) if (fn(gx + "," + gy)) return true; return false; }
+    function hits(g, x0, y0, x1, y1) { return cells(x0, y0, x1, y1, function (key) { var c = g[key]; if (c) for (var i = 0; i < c.length; i++) { if (x0 < c[i][2] && x1 > c[i][0] && y0 < c[i][3] && y1 > c[i][1]) return true; } return false; }); }
+    function put(g, x0, y0, x1, y1) { cells(x0, y0, x1, y1, function (key) { (g[key] = g[key] || []).push([x0, y0, x1, y1]); return false; }); }
+    // tribe titles always show, so names keep clear of them
+    var rl = gReg.querySelectorAll("text.rl");
+    for (var j = 0; j < rl.length; j++) { var tx = (+rl[j].getAttribute("x")) * k, ty = (+rl[j].getAttribute("y")) * k, tw = (rl[j].textContent.length * 11 + 10) / 2; put(lg, tx - tw, ty - 18, tx + tw, ty + 6); }
+    nodes.filter(function (n) { return n.el; }).sort(function (a, b) { return lbPrio(b) - lbPrio(a); }).forEach(function (n) {
+      var cx = n.x * k, cy = n.y * k, rk = n.r * k, hide = false;
+      if (!n.nolabel) {
+        var w = lbWidth(dn(n)), x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy + rk + 3, y1 = y0 + 16;
+        // the best known names only give way to other names. Everyone else also gives way to the faces in front of them.
+        hide = hits(lg, x0, y0, x1, y1) || (!(n.hub || n.fame) && hits(bg, x0, y0, x1, y1));
+        if (!hide) put(lg, x0, y0, x1, y1);
+        if (n.el.classList.contains("lh") !== hide) n.el.classList.toggle("lh", hide);
+      }
+      put(bg, cx - rk * 0.7, cy - rk * 0.7, cx + rk * 0.7, cy + rk * 0.7);
+    });
+  }
+  function scheduleDeclutter() { if (!lbRaf) lbRaf = requestAnimationFrame(declutter); }
+  function applyView() { world.setAttribute("transform", "translate(" + f1(view.x) + " " + f1(view.y) + ") scale(" + view.k.toFixed(4) + ")"); svg.style.setProperty("--ls", (1 / view.k).toFixed(3)); svg.classList.toggle("zhi", view.k >= 0.75); scheduleDeclutter(); }
   function fit(anim, full) {
     var w = stage.clientWidth, h = stage.clientHeight, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     nodes.forEach(function (n) { x0 = Math.min(x0, n.x - n.r - 60); x1 = Math.max(x1, n.x + n.r + 60); y0 = Math.min(y0, n.y - n.r - 90); y1 = Math.max(y1, n.y + n.r + 70); });
