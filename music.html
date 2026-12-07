@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music | IdeaHub</title>
+<meta name="description" content="Music made in your browser: an ambient player, a keyboard, and a canvas where drawing plays notes.">
+<meta name="theme-color" content="#fffcf0">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #fffcf0; --ink: #1c1b1a; --muted: #6f6e69; --rule: #e6e4d9; --soft: #f2f0e5;
+    --maize: #ffcb05; --blue: #00274c; --bluetxt: #00274c;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] { --bg: #100f0f; --ink: #cecdc3; --muted: #878580; --rule: #282726; --soft: #1c1b1a; --bluetxt: #8fb3e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  body::before { content: ""; display: block; height: 14px; background: linear-gradient(var(--blue) 0 9px, var(--maize) 9px 14px); }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 18px calc(48px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.8rem; margin: 8px 0 6px; display: inline-block; border-bottom: 6px solid var(--maize); padding-bottom: 4px; color: var(--bluetxt); }
+  h2 { font-size: 1.2rem; margin: 34px 0 6px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--bluetxt); }
+  .sub { color: var(--muted); margin: 6px 0 12px; }
+  a { color: var(--bluetxt); }
+  .mark { font-weight: 800; letter-spacing: -0.01em; text-decoration: none; display: flex; width: max-content; align-items: center; margin-bottom: 6px; }
+  .mark .i { color: var(--bluetxt); }
+  .mark .h { background: var(--blue); color: var(--maize); border-radius: 8px; padding: 0 7px; margin-left: 3px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 2px solid var(--blue); background: var(--maize); color: var(--blue); padding: 7px 16px; font-weight: 700; }
+  button.ghost { background: transparent; color: var(--bluetxt); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .row label { font-weight: 600; color: var(--bluetxt); }
+  input[type=range] { accent-color: var(--blue); width: 160px; }
+  .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 12px 0 4px; }
+  .key { height: 120px; padding: 0 0 8px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-radius: 8px 8px 12px 12px; background: var(--bg); color: var(--blue); border: 2px solid var(--blue); font-size: 0.85rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .key:nth-child(even) { background: var(--blue); color: var(--maize); }
+  .key.on { background: var(--maize); color: var(--blue); transform: translateY(2px); }
+  .key small { opacity: 0.75; font-weight: 600; }
+  .pad { border-radius: 16px; border: 3px solid var(--blue); background: #00274c; overflow: hidden; }
+  .pad canvas { width: 100%; height: 280px; display: block; touch-action: none; cursor: crosshair; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .st { min-height: 1.5em; color: var(--bluetxt); font-weight: 600; margin: 4px 0; }
+  button:focus-visible, .key:focus-visible { outline: 3px solid var(--maize); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="mark" href="./" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a>
+  <h1>Music</h1>
+  <p class="sub">All of it is made in your browser. Nothing is recorded or sent anywhere. Turn your volume down a little first.</p>
+
+  <h2>Ambient</h2>
+  <p class="note">A slow, never-the-same-twice loop in a calm key.</p>
+  <div class="row">
+    <button type="button" id="amb" aria-pressed="false">Play</button>
+    <label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="45">
+  </div>
+
+  <h2>Play</h2>
+  <p class="note">Tap the keys, or use A S D F G H J K L ; on a keyboard. Every note fits together, so you can't play a wrong one.</p>
+  <div class="keys" id="keys"></div>
+
+  <h2>Draw a song</h2>
+  <p class="note">Drag across the canvas. Left to right is low to high.</p>
+  <div class="pad"><canvas id="pad" role="img" aria-label="Drawing canvas. Dragging across it plays notes."></canvas></div>
+  <div class="row"><button type="button" class="ghost" id="clr">Clear</button><span class="st" id="st" aria-live="polite"></span></div>
+</main>
+<script>
+(function () {
+  var root = document.documentElement, t = "";
+  try { t = localStorage.getItem("theme") || ""; } catch (e) {}
+  if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+  if (t) root.setAttribute("data-theme", t);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var SC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+  var NAMES = ["C", "D", "E", "G", "A", "C", "D", "E", "G", "A"];
+  var KEYS = ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"];
+  var ctx = null, bus = null, master = null, vol = 0.45;
+
+  function ensure() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { $("st").textContent = "This browser can't play sound."; return false; }
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = vol * 0.3; master.connect(ctx.destination);
+      bus = ctx.createGain(); bus.connect(master);
+      var d = ctx.createDelay(1.0), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain();
+      d.delayTime.value = 0.34; fb.gain.value = 0.38; lp.type = "lowpass"; lp.frequency.value = 2200; wet.gain.value = 0.4;
+      bus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return true;
+  }
+  function tone(f, at, dur, v, type, atk) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + (atk || 0.02));
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + 0.05);
+  }
+  function pluck(i, v) { if (!ensure()) return; var n = SC[i], at = ctx.currentTime + 0.01; tone(n, at, 1.6, v || 0.35, "triangle"); tone(n * 2, at, 0.7, (v || 0.35) * 0.25, "sine"); }
+
+  $("vol").addEventListener("input", function () { vol = this.value / 100; if (master) master.gain.value = vol * 0.3; });
+
+  // Ambient
+  var amb = false, timer = 0, step = 0, chords = [[110, 164.81, 220], [87.31, 130.81, 174.61], [130.81, 196, 261.63], [98, 146.83, 196]];
+  function ambStep() {
+    if (!amb) return;
+    var at = ctx.currentTime + 0.05, n = SC[Math.floor(Math.random() * SC.length)];
+    tone(n, at, 3.2, 0.14, "sine", 0.04);
+    if (Math.random() < 0.3) tone(n * 2, at + 0.35, 2.0, 0.05, "triangle", 0.05);
+    if (step % 8 === 0) chords[(step / 8) % chords.length].forEach(function (f) { tone(f, at, 9, 0.07, "triangle", 2.2); });
+    step++;
+    timer = setTimeout(ambStep, 650 + Math.random() * 900);
+  }
+  function setAmb(on) {
+    amb = on; $("amb").textContent = on ? "Stop" : "Play"; $("amb").setAttribute("aria-pressed", on ? "true" : "false");
+    clearTimeout(timer);
+    if (on) { if (!ensure()) { amb = false; return; } step = 0; ambStep(); }
+  }
+  $("amb").addEventListener("click", function () { setAmb(!amb); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && amb) setAmb(false); });
+
+  // Keys
+  var kb = $("keys"), els = [];
+  SC.forEach(function (f, i) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "key";
+    b.setAttribute("aria-label", "Note " + NAMES[i] + (i > 4 ? " high" : ""));
+    b.innerHTML = "<span>" + NAMES[i] + "</span><small>" + KEYS[i].toUpperCase() + "</small>";
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); press(i); });
+    b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) press(i); } });
+    kb.appendChild(b); els.push(b);
+  });
+  function press(i) { pluck(i); els[i].classList.add("on"); setTimeout(function () { els[i].classList.remove("on"); }, 140); }
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var i = KEYS.indexOf(e.key.toLowerCase());
+    if (i !== -1) press(i);
+  });
+
+  // Draw a song
+  var cv = $("pad"), c = cv.getContext("2d"), W = 0, H = 280, down = false, lx = 0, ly = 0, lastCell = -1, lastT = 0;
+  function size() {
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0); clearPad();
+  }
+  function clearPad() { c.fillStyle = "#00274c"; c.fillRect(0, 0, W, H); }
+  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    var p = pos(e); lx = p[0]; ly = p[1]; lastCell = -1; hit(p[0], p[1]); dot(p[0], p[1]);
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!down) return;
+    var p = pos(e); line(lx, ly, p[0], p[1]); lx = p[0]; ly = p[1]; hit(p[0], p[1]);
+  });
+  function end() { down = false; }
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  function cellOf(x) { return Math.max(0, Math.min(SC.length - 1, Math.floor(x / W * SC.length))); }
+  function col(x) { return cellOf(x) % 2 ? "#8fb3e0" : "#ffcb05"; }
+  function hit(x, y) {
+    var cell = cellOf(x), now = Date.now();
+    if (cell === lastCell && now - lastT < 220) return;
+    if (now - lastT < 70) return;
+    lastCell = cell; lastT = now; pluck(cell, 0.18 + 0.2 * (1 - Math.max(0, Math.min(1, y / H))));
+  }
+  function dot(x, y) { c.fillStyle = col(x); c.beginPath(); c.arc(x, y, 6, 0, 6.2832); c.fill(); }
+  function line(x1, y1, x2, y2) { c.strokeStyle = col(x2); c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+  $("clr").addEventListener("click", function () { clearPad(); $("st").textContent = "Cleared."; setTimeout(function () { $("st").textContent = ""; }, 1200); });
+  window.addEventListener("resize", size); size();
+})();
+</script>
+</body>
+</html>

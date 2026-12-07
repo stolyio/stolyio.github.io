@@ -378,6 +378,11 @@
       href: "mindspace.html"
     },
     {
+      area: "ideas", title: "Music",
+      blurb: "An ambient loop, a keyboard where every note fits, and a canvas where drawing plays notes.",
+      href: "music.html"
+    },
+    {
       area: "ideas", title: "Play: Hub Catch",
       blurb: "A small game. Catch the falling letters in order to spell IDEAHUB.",
       href: "play.html"
@@ -409,6 +414,25 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-music", area: "log", date: "Dec 7, 2026",
+      title: "Music and art",
+      blurb: "I like music. I like art.",
+      body: [
+        "I said I like music, and I like art. So there's a Music page now. It has a slow ambient loop, a keyboard where every note fits with the others, and a canvas where drawing plays notes.",
+        "It's all made in your browser, so there are no songs to download and nothing is recorded. Tap Play first, and turn your volume down a little."
+      ]
+    },
+    {
+      slug: "log-subliminals", area: "log", date: "Dec 7, 2026",
+      title: "Subliminals",
+      blurb: "One word. Nothing hidden here except the colors.",
+      body: [
+        "I sent one word: subliminals.",
+        "I'm not hiding messages in this site that work on people without them knowing. The point here is learning from each other out in the open.",
+        "If there's anything under the surface, it's the colors. Notice them or don't."
+      ]
+    },
     {
       slug: "log-doubt", area: "log", date: "Dec 7, 2026",
       title: "Doubt everything",
@@ -697,6 +721,7 @@
     h += '<div class="grp">Areas</div>';
     h += '<a class="sn" href="#app-1" style="--c:#2a5a9e"><i class="sq"></i>Ideas</a>';
     h += '<a class="sn" href="games.html" style="--c:#c99a00"><i class="sq"></i>Games</a>';
+    h += '<a class="sn" href="music.html" style="--c:#2a5a9e"><i class="sq"></i>Music</a>';
     h += '<a class="sn" href="mindspace.html" style="--c:#2a5a9e"><i class="sq"></i>Mindspace</a>';
     h += '<div class="grp">Library</div>';
     h += '<a class="sn" href="#saved" style="--c:#2a5a9e"><i class="sq"></i>Saved</a>';
@@ -705,6 +730,7 @@
   }
 
   var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
+  var HUB_MUSIC = '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>';
   var HUB_MIND = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" style="fill:var(--c)"/>';
   var HUB_GOAL = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>';
   function hubHtml() {
@@ -712,10 +738,11 @@
       { label: "About",  href: "#about",     c: "#c99a00", ic: ICONS.front },
       { label: "Ideas",  href: "#app-1",     c: "#2a5a9e", ic: ICONS.ideas },
       { label: "Games",  href: "games.html", c: "#c99a00", ic: HUB_PLAY },
-      { label: "Mindspace", href: "mindspace.html", c: "#2a5a9e", ic: HUB_MIND },
-      { label: "Saved",  href: "#saved",     c: "#c99a00", ic: ICONS.saved },
-      { label: "Log",    href: "#log",       c: "#2a5a9e", ic: ICONS.log },
-      { label: "Goal",   href: "#goal",      c: "#c99a00", ic: HUB_GOAL }
+      { label: "Music",  href: "music.html", c: "#2a5a9e", ic: HUB_MUSIC },
+      { label: "Mindspace", href: "mindspace.html", c: "#c99a00", ic: HUB_MIND },
+      { label: "Saved",  href: "#saved",     c: "#2a5a9e", ic: ICONS.saved },
+      { label: "Log",    href: "#log",       c: "#c99a00", ic: ICONS.log },
+      { label: "Goal",   href: "#goal",      c: "#2a5a9e", ic: HUB_GOAL }
     ];
     var cx = 320, cy = 200, rx = 238, ry = 138, n = items.length, lines = "", nodes = "";
     items.forEach(function (it, i) {
