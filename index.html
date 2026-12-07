@@ -195,6 +195,7 @@
   .foot { background: var(--blue); color: var(--maize); margin-top: 56px; padding: 26px 0; border-top: 6px solid var(--maize); }
   .foot a { color: var(--maize); }
   a:focus-visible, button:focus-visible, input:focus-visible { outline-color: var(--maize); }
+.mi-invite{border-left:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px;color:var(--ink)}.mi-invite p{margin:0 0 12px}.mi-invite a{display:inline-block;background:#00274c;color:#ffcb05;border-radius:5px;padding:6px 12px;font-weight:600;text-decoration:none}.mi-invite small{display:inline-block;color:var(--muted);margin:5px;font-size:.8rem}
 </style>
 </head>
 <body class="home">
@@ -747,7 +748,8 @@
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
-      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
+      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' +
+      "<aside class=\"mi-invite\" aria-labelledby=\"mi-invite-title\"><h2 id=\"mi-invite-title\">Michigan, what would you build?</h2><p>Got a game you wish existed, a question your group chat is split on, or a half-built idea someone else could help finish? Bring it here. A couple of sentences is enough.</p><a href=\"https://github.com/stolyio/stolyio.github.io/issues/new?body=My%20idea%20or%20question%3A%0A%0AThe%20part%20I%E2%80%99d%20love%20someone%20else%E2%80%99s%20take%20on%3A%0A\">Share an idea</a> <small>Public post · GitHub account required</small></aside>" + hubHtml() +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
       '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
