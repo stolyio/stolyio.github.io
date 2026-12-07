@@ -93,6 +93,7 @@
   .pp { fill: var(--ink); }
   .lb { display: block; font: 700 calc(12px * var(--ls, 1)) var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(4px * var(--ls, 1)); stroke-linejoin: round; pointer-events: none; transform: translateY(calc(var(--ry, 20px) + 14px * var(--ls, 1))); }
   .nd.big .lb, #map.zhi .lb, .nd.sel .lb, .nd.nb .lb, .nd.hit .lb, .nd:hover .lb, .nd:focus-visible .lb { display: block; }
+  .nd.nolabel .lb { display: none !important; }
   .nd.sel .body { stroke-width: 5px; }
   .tip { font: 600 12px var(--sans); fill: var(--ink); }
 
@@ -265,12 +266,14 @@
     var c = getSpaces().filter(function (s) { return s.id === h; })[0];
     return c ? c.id : "stoly";
   }
+  function dn(n) { return n.nolabel ? "Unlabeled" : n.name; }
   function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
 
   // ---------- characters ----------
   var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
   var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
+  var SPECIAL = { angel: "halo", devil: "horns", demon: "horns" };
   var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
@@ -289,7 +292,8 @@
   function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
   function defaultAcc(n, R) {
     if (n.hub) return n.id === "stoly" ? "sprout" : n.id === "globe" ? "none" : "cap";
-    if (n.id === "goat") return "crown";
+    if (n.id === "goat" || n.id === "martin") return "crown";
+    if (SPECIAL[n.id]) return SPECIAL[n.id];
     if (n.kind === "odd") return ["party", "shades", "glasses", "cap", "crown", "beret"][Math.floor(R() * 6)];
     var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "none", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
     return m[n.kind] || "none";
@@ -321,7 +325,7 @@
     var eyes = 2;
     var mouth = look.mouth != null ? +look.mouth : m1, spots = look.spots != null ? +look.spots : sp1;
     var acc = look.acc != null ? ACC[+look.acc] || "none" : defaultAcc(n, R);
-    if (OUT[acc]) acc = n.id === "goat" ? "crown" : "none";
+    if (OUT[acc] && !SPECIAL[n.id]) acc = n.id === "goat" ? "crown" : "none";
     var p = P(r), s = function (v) { return f1(v * r); }, o = "", i;
     var ac = accessory(acc, r, n);
     var ew = r * (eyes === 1 ? .27 : eyes === 2 ? .19 : .15), k = f1(r * .075);
@@ -495,13 +499,13 @@
   function renderAll() {
     [gDv, gReg, gRt, gLk, gNd].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
     var dv = mk("line", { "class": "dv", x1: 0, y1: -4000, x2: 0, y2: 4000 }); gDv.appendChild(dv);
-    links.forEach(function (L) { var p = mk("path", { "class": "lk " + L.t + (L.a.side * L.b.side < 0 ? " x" : "") }); L.el = p; gLk.appendChild(p); var t = mk("title", {}); t.textContent = L.a.name + " and " + L.b.name + (L.label ? ": " + L.label : ""); p.appendChild(t); });
+    links.forEach(function (L) { var p = mk("path", { "class": "lk " + L.t + (L.a.side * L.b.side < 0 ? " x" : "") }); L.el = p; gLk.appendChild(p); var t = mk("title", {}); t.textContent = dn(L.a) + " and " + dn(L.b) + (L.label ? ": " + L.label : ""); p.appendChild(t); });
     nodes.forEach(function (n) {
-      var g = mk("g", { "class": "nd" + (n.kind === "spirit" ? " spirit" : "") + " " + (n.hub ? "hub me" : (n.side < 0 || n.tribe === "you" ? "me" : "us")) + (n.big ? " big" : ""), tabindex: 0, role: "button", "aria-label": n.name + ", " + (KINDNAME[n.kind] || n.kind) });
+      var g = mk("g", { "class": "nd" + (n.kind === "spirit" ? " spirit" : "") + " " + (n.hub ? "hub me" : (n.side < 0 || n.tribe === "you" ? "me" : "us")) + (n.big ? " big" : "") + (n.nolabel ? " nolabel" : ""), tabindex: 0, role: "button", "aria-label": dn(n) + ", " + (KINDNAME[n.kind] || n.kind) });
       g.dataset.id = n.id; n.el = g;
       var hv = mk("g", { "class": "hv" }), sw = mk("g", { "class": "sw", style: "animation-delay:-" + f1((hash(n.id) % 70) / 10) + "s;animation-duration:" + f1(5 + (hash(n.id + "d") % 40) / 10) + "s" });
       sw.innerHTML = charSVG(n, n.r); hv.appendChild(sw); g.appendChild(hv);
-      var t = mk("text", { "class": "lb", style: "--ry:" + f1(n.r) + "px" }); t.textContent = n.name; g.appendChild(t);
+      var t = mk("text", { "class": "lb", style: "--ry:" + f1(n.r) + "px" }); t.textContent = n.nolabel ? "" : n.name; g.appendChild(t);
       if (n.hub) { var cl = g.className.baseVal; }
       gNd.appendChild(g);
     });
@@ -617,13 +621,13 @@
     nodes.forEach(function (m) { m.el.classList.toggle("sel", m === n); m.el.classList.toggle("nb", !!nb[m.id] && m !== n); });
     var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? spaceName(space) + "'s half" : "Everyone's half";
     var tr = tribesUsed.filter(function (t) { return t.id === n.tribe; })[0];
-    var h = '<h2>' + esc(n.name) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
+    var h = '<h2>' + esc(dn(n)) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
     if (n.blurb) h += "<p>" + esc(n.blurb) + "</p>";
     if (n.gives || n.gets) h += '<div class="gg"><div><h3>Gives</h3><p>' + esc(n.gives || "") + '</p></div><div><h3>Gets</h3><p>' + esc(n.gets || "") + "</p></div></div>";
     var conn = links.filter(function (L) { return L.a === n || L.b === n; });
     if (conn.length) {
       h += "<h3>Connected</h3><div class=\"chips\">";
-      conn.forEach(function (L) { var o = L.a === n ? L.b : L.a; h += '<button class="ghost" data-go="' + esc(o.id) + '" title="' + esc(L.label || L.t) + '">' + esc(o.name) + (L.label ? " (" + esc(L.label) + ")" : "") + "</button>"; });
+      conn.forEach(function (L) { var o = L.a === n ? L.b : L.a; h += '<button class="ghost" data-go="' + esc(o.id) + '" title="' + esc(L.label || L.t) + '">' + esc(dn(o)) + (L.label ? " (" + esc(L.label) + ")" : "") + "</button>"; });
       h += "</div>";
     }
     var acts = "";
@@ -656,7 +660,7 @@
     var h = "<h2>" + esc(t.label) + '</h2><p class="meta">' + esc(tribeSide(t)) + " · " + mem.length + (mem.length === 1 ? " character" : " characters") + "</p>";
     if (t.note) h += "<p>" + esc(t.note) + "</p>";
     if (top.length) h += '<p class="fine">Most connected to: ' + esc(top.join(", ")) + ".</p>";
-    h += '<h3>Members</h3><div class="chips">' + mem.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (n) { return '<button class="ghost" data-go="' + esc(n.id) + '">' + esc(n.name) + "</button>"; }).join("") + "</div>";
+    h += '<h3>Members</h3><div class="chips">' + mem.slice().sort(function (a, b) { return dn(a).localeCompare(dn(b)); }).map(function (n) { return '<button class="ghost" data-go="' + esc(n.id) + '">' + esc(dn(n)) + "</button>"; }).join("") + "</div>";
     h += '<p class="fine">Every tribe gives something and gets something. Half and half.</p><div class="acts"><button class="ghost" data-act="all">All tribes</button><button data-act="u">Unite</button></div>';
     openPanel(h);
     $$("[data-go]", panel).forEach(function (b) { b.onclick = function () { select(b.dataset.go, true); }; });
@@ -688,7 +692,7 @@
   q.addEventListener("input", function () {
     var v = q.value.trim().toLowerCase();
     if (!v) { hits = null; svg.classList.remove("has-hit"); nodes.forEach(function (n) { n.el.classList.remove("hit"); }); links.forEach(function (L) { L.el.classList.remove("on"); }); return; }
-    hits = nodes.filter(function (n) { return (n.name + " " + (n.blurb || "") + " " + n.tags.join(" ")).toLowerCase().indexOf(v) >= 0; });
+    hits = nodes.filter(function (n) { return ((n.nolabel ? "" : n.name) + " " + (n.blurb || "") + " " + n.tags.join(" ")).toLowerCase().indexOf(v) >= 0; });
     svg.classList.add("has-hit"); nodes.forEach(function (n) { n.el.classList.toggle("hit", hits.indexOf(n) >= 0); });
   });
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && hits && hits.length) { select(hits[0].id, true); } if (e.key === "Escape") { q.value = ""; q.dispatchEvent(new Event("input")); } });
@@ -711,9 +715,9 @@
     svg.classList.add("has-sel"); nodes.forEach(function (m) { m.el.classList.toggle("sel", m === a || m === b); m.el.classList.remove("nb"); });
     lastSpark = [a, b];
     var w = stage.clientWidth, h = stage.clientHeight, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, span = Math.max(Math.abs(a.x - b.x) + 300, Math.abs(a.y - b.y) + 300), k = Math.max(0.2, Math.min(1.1, Math.min((window.innerWidth > 720 ? w - 380 : w) / span, h * (window.innerWidth > 720 ? 1 : 0.5) / span)));
-    openPanel('<h2>A new connection</h2><p class="meta">' + esc(a.name) + " and " + esc(b.name) + "</p><p>Both are about <b>" + esc(tag) + "</b>.</p>" +
-      "<p>" + esc(a.name) + " gives " + esc((a.gives || "something").toLowerCase()) + ". " + esc(b.name) + " gets " + esc((b.gets || "something").toLowerCase()) + ".</p>" +
-      "<p><b>Try this:</b> what would " + esc(a.name) + " teach " + esc(b.name) + "?</p>" +
+    openPanel('<h2>A new connection</h2><p class="meta">' + esc(dn(a)) + " and " + esc(dn(b)) + "</p><p>Both are about <b>" + esc(tag) + "</b>.</p>" +
+      "<p>" + esc(dn(a)) + " gives " + esc((a.gives || "something").toLowerCase()) + ". " + esc(dn(b)) + " gets " + esc((b.gets || "something").toLowerCase()) + ".</p>" +
+      "<p><b>Try this:</b> what would " + esc(dn(a)) + " teach " + esc(dn(b)) + "?</p>" +
       '<div class="acts"><button data-act="keep">Keep this link</button><button class="ghost" data-act="again">Another</button></div><p class="fine">Kept links stay in this browser. Suggest it for everyone with the link below the character panels.</p>');
     $("[data-act=again]", panel).onclick = spark;
     $("[data-act=keep]", panel).onclick = function () { var kk = getKept(); kk.push({ a: a.id, b: b.id }); store("stolyLinks", JSON.stringify(kk)); build(space); fit(); toast("Link kept."); };
@@ -725,7 +729,7 @@
   function fillMakerOptions() {
     $("#mk-role").innerHTML = Object.keys(ROLES).map(function (r) { return "<option>" + esc(r) + "</option>"; }).join("");
     $("#mk-acc").innerHTML = ACCNAME.map(function (a, i) { return OUT[ACC[i]] ? "" : '<option value="' + i + '">' + esc(a) + "</option>"; }).join("");
-    $("#mk-names").innerHTML = nodes.filter(function (n) { return !n.hub; }).map(function (n) { return '<option value="' + esc(n.name) + '">'; }).join("");
+    $("#mk-names").innerHTML = nodes.filter(function (n) { return !n.hub && !n.nolabel; }).map(function (n) { return '<option value="' + esc(n.name) + '">'; }).join("");
   }
   function lookFromForm() { return { shape: +$("#mk-shape").value, eyes: +$("#mk-eyes").value, mouth: +$("#mk-mouth").value, acc: +$("#mk-acc").value, spots: +$("#mk-spots").value }; }
   function previewMaker() {
@@ -804,7 +808,7 @@
       h += "<h2>" + esc(pair[1]) + "</h2>";
       ts.forEach(function (t) {
         h += "<h3>" + esc(t.label) + "</h3><ul>";
-        nodes.filter(function (n) { return n.tribe === t.id; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (n) { h += '<li><button class="ghost" data-id="' + esc(n.id) + '">' + esc(n.name) + "</button><span class=\"fine\">" + esc(n.blurb || "") + "</span></li>"; });
+        nodes.filter(function (n) { return n.tribe === t.id; }).sort(function (a, b) { return dn(a).localeCompare(dn(b)); }).forEach(function (n) { h += '<li><button class="ghost" data-id="' + esc(n.id) + '">' + esc(dn(n)) + "</button><span class=\"fine\">" + esc(n.blurb || "") + "</span></li>"; });
         h += "</ul>";
       });
     });
