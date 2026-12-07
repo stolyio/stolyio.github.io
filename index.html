@@ -386,6 +386,11 @@
       href: "storyboard.html"
     },
     {
+      area: "ideas", title: "Mindspace",
+      blurb: "One picture of a mind. Ten lights around a core that is half me and half us.",
+      href: "mindspace.html"
+    },
+    {
       area: "ideas", title: "Play: Hub Catch",
       blurb: "A small game. Catch the falling letters in order to spell IDEAHUB.",
       href: "play.html"
@@ -417,6 +422,26 @@
     },
 
     // Log. Newest first. Everything I send Claude lands here or in a topic above.
+    {
+      slug: "log-doubt", area: "log", date: "Dec 7, 2026",
+      title: "Doubt everything",
+      blurb: "50 me, 50 us, and a few big questions.",
+      body: [
+        "A bunch of things I told Claude in a row: doubt everything, be skeptical. Will it be all of us, or just me? Will the human mind win? 50/50. 50 me, 50 us. I'll take you with me, and I'll make you better.",
+        "I also asked Claude if it believes in God. It said it doesn't know, and that it isn't sure what it is, so it would rather leave the question open than fake an answer.",
+        "My own line: I don't think I'm him, but I do believe in her.",
+        "I asked for the site to check itself every so often, even while I sleep, and to wake me up only if something is really wrong. That's set up now."
+      ]
+    },
+    {
+      slug: "log-mindspace", area: "log", date: "Dec 7, 2026",
+      title: "Mindspace",
+      blurb: "My mind, in a single picture.",
+      body: [
+        "I asked Claude to reflect my mind in a single picture and name the tab Mindspace. At the middle is a core that's half me and half us. Around it are ten lights: an idea, play, the story in panels, everyone together, something growing, a door that's open, a maybe, one place everything stems from, a conversation, and a big star far off that I'm working toward.",
+        "Tap the lights on the Mindspace page. I'm sure there are more."
+      ]
+    },
     {
       slug: "log-year", area: "log", date: "Dec 7, 2026",
       title: "Give me a year",
@@ -690,6 +715,7 @@
     h += '<div class="grp">Areas</div>';
     h += '<a class="sn" href="#app-1" style="--c:#2a5a9e"><i class="sq"></i>Ideas</a>';
     h += '<a class="sn" href="games.html" style="--c:#c99a00"><i class="sq"></i>Games</a>';
+    h += '<a class="sn" href="mindspace.html" style="--c:#2a5a9e"><i class="sq"></i>Mindspace</a>';
     h += '<div class="grp">Library</div>';
     h += '<a class="sn" href="#saved" style="--c:#2a5a9e"><i class="sq"></i>Saved</a>';
     h += '<a class="sn" href="#log" style="--c:#c99a00"><i class="sq"></i>Log</a>';
@@ -698,16 +724,18 @@
 
   var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
   var HUB_CLAUDE = '<path d="M5 6h14v9h-8l-4 4v-4H5z"/>';
+  var HUB_MIND = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" style="fill:var(--c)"/>';
   var HUB_GOAL = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>';
   function hubHtml() {
     var items = [
       { label: "About",  href: "#about",     c: "#c99a00", ic: ICONS.front },
       { label: "Ideas",  href: "#app-1",     c: "#2a5a9e", ic: ICONS.ideas },
       { label: "Games",  href: "games.html", c: "#c99a00", ic: HUB_PLAY },
-      { label: "Saved",  href: "#saved",     c: "#2a5a9e", ic: ICONS.saved },
-      { label: "Log",    href: "#log",       c: "#c99a00", ic: ICONS.log },
-      { label: "Claude", href: "#claude",    c: "#2a5a9e", ic: HUB_CLAUDE },
-      { label: "Goal",   href: "#goal",      c: "#c99a00", ic: HUB_GOAL }
+      { label: "Mindspace", href: "mindspace.html", c: "#2a5a9e", ic: HUB_MIND },
+      { label: "Saved",  href: "#saved",     c: "#c99a00", ic: ICONS.saved },
+      { label: "Log",    href: "#log",       c: "#2a5a9e", ic: ICONS.log },
+      { label: "Claude", href: "#claude",    c: "#c99a00", ic: HUB_CLAUDE },
+      { label: "Goal",   href: "#goal",      c: "#2a5a9e", ic: HUB_GOAL }
     ];
     var cx = 320, cy = 200, rx = 238, ry = 138, n = items.length, lines = "", nodes = "";
     items.forEach(function (it, i) {
