@@ -253,6 +253,7 @@
   .foot { background: var(--ink); color: var(--bg); border-top: 0; }
   .foot a { color: var(--bg); }
   .mi-invite{border-inline-start:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px}.mi-invite p{margin:0 0 12px}.mi-invite div{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.mi-invite .mi-share{background:#00274c;color:#ffcb05;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:600}.mi-invite small{display:block;margin-top:8px;color:var(--muted);font-size:.84rem}
+  .board-promo{background:var(--ink);color:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:20px 24px 22px;margin:18px 0 22px}.board-promo h2{margin:0 0 6px;font-size:1.7rem;line-height:1.1;border:0;padding:0}.board-promo p{margin:0 0 14px;max-width:34em}.board-promo .bp-go{display:inline-block;background:var(--bg);color:var(--ink);border:2px solid var(--bg);border-radius:999px;padding:9px 22px;font-weight:800;text-decoration:none}.board-promo .bp-go:hover,.board-promo .bp-go:focus-visible{background:var(--ink);color:var(--bg);outline:2px solid var(--bg);outline-offset:2px}.board-promo small{display:block;margin-top:10px;font-size:.84rem}
   .msym { width: 26px; height: 26px; vertical-align: -6px; margin-right: 7px; display: inline-block; }
 </style>
 </head>
@@ -262,6 +263,7 @@
   <div class="in">
     <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><svg class="msym" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M8 24V9l8 9 8-9v15" fill="none" stroke="var(--bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
     <nav class="top">
+      <a href="board.html">Board</a>
       <a href="#about">About</a>
       <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
     </nav>
@@ -317,6 +319,11 @@
         "Everyone is welcome here, including people I disagree with. Disagreeing well is one of the best ways to learn.",
         "If you have an idea, a question or a better way to see something, you belong in the conversation."
       ]
+    },
+    {
+      area: "ideas", title: "Presentation board",
+      blurb: "Drop in your ideas and get a presentation. Your prompt makes half of it and everyone else's ideas make the other half.",
+      href: "board.html"
     },
     {
       slug: "app-1", area: "ideas", date: "Dec 7, 2026",
@@ -487,6 +494,48 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-eden", area: "log", date: "Dec 7, 2026",
+      title: "The Garden of Eden starts as the Arb",
+      blurb: "A garden that is all everyone's, drawn to look grown instead of built. It begins as the Nichols Arboretum in Ann Arbor.",
+      body: [
+        "I want the Garden of Eden to be fully organic and fully everyone's. It has no owner's half. To begin, it is the Arb, the Nichols Arboretum in Ann Arbor: a valley, a river, a prairie and a peony garden that anyone can walk into for free.",
+        "Everything in it is real and says where it came from. The places, plants and people are on the map as characters, and anyone can add what grows next.",
+        "I drew it to look grown, not built. No straight lines, and the links wander like vines."
+      ]
+    },
+    {
+      slug: "log-board", area: "log", date: "Dec 7, 2026",
+      title: "A presentation board where half is yours and half is everyone's",
+      blurb: "Drop in your ideas and get a presentation. Your prompt makes half of it. Everyone else makes the other half.",
+      body: [
+        "I made a presentation board and I'm making it the main part of IdeaHub. You drop in your ideas, as a prompt, a list or a file, and it turns them into a presentation.",
+        "Your prompt decides half of it. The other half comes from everyone else's ideas, so every slide of yours gets one from someone else. Blue slides are yours and yellow slides are everyone's.",
+        "Nothing gets uploaded anywhere. It all happens in your browser, and you can download the deck or save it as a PDF. Until more people share ideas, starter ideas fill the gap and each one says it is a starter.",
+        "I'm sure this will break in ways I haven't thought of. Tell me where."
+      ]
+    },
+    {
+      slug: "log-doubted", area: "log", date: "Dec 7, 2026",
+      title: "Let them doubt me",
+      blurb: "I want people to doubt this, and I want to answer with the work.",
+      body: [
+        "I want people to doubt me. I'm not saying that to sound tough. A site nobody has heard of, with a lot of ideas on it, is easy to doubt, and I would too.",
+        "The only answer I trust is the work, so I'm going to keep building this where everyone can see it and let it speak a little more every day.",
+        "If you doubt it, tell me why. You might be right, and then I get to fix it."
+      ]
+    },
+    {
+      slug: "log-types", area: "log", date: "Dec 7, 2026",
+      title: "Joy, harmony, the seven sins and every type I could think of",
+      blurb: "The bright ones and the dark ones, plus 66 personality types from ten systems.",
+      body: [
+        "I added joy and harmony next to peace, and the seven deadly sins: pride, greed, lust, envy, gluttony, wrath and sloth. I wanted the bright ones and the dark ones in the same place, because everyone has both.",
+        "I also added every personality system I could think of: Myers-Briggs, the Enneagram, the Big Five, DISC, the four temperaments, attachment styles, Holland codes, Type A and B, introvert and extrovert, and the zodiac. Each type is its own character.",
+        "I wasn't sure how much to trust some of these, so each one says where it came from. The Big Five is the one most researchers use. Myers-Briggs and the Enneagram are popular, and a lot of psychologists doubt them. The zodiac is here for fun. I didn't put anyone into a type, because I'd only be guessing.",
+        "If I missed one, tell me."
+      ]
+    },
     {
       slug: "log-places", area: "log", date: "Dec 7, 2026",
       title: "A tab for every country and state",
@@ -1289,6 +1338,7 @@
     return h + "</aside>";
   }
 
+  var HUB_BOARD = '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M12 16v3M8 19h8"/>';
   var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
   var HUB_MUSIC = '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>';
   var HUB_MIND = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" style="fill:var(--c)"/>';
@@ -1296,6 +1346,7 @@
   var HUB_GOAL = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>';
   function hubHtml() {
     var items = [
+      { label: "Board",  href: "board.html", c: "#ffcb05", ic: HUB_BOARD },
       { label: "About",  href: "#about",     c: "#ffcb05", ic: ICONS.front },
       { label: "Ideas",  href: "#app-1",     c: "#00274c", ic: ICONS.ideas },
       { label: "Games",  href: "games.html", c: "#ffcb05", ic: HUB_PLAY },
@@ -1358,7 +1409,8 @@
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
-      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' +
+      '<p class="lead">IdeaHub is the main space, and everything here starts from the board and this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' +
+      '<aside class="board-promo" aria-labelledby="bp-title"><h2 id="bp-title">Presentation board</h2><p>Drop in your ideas and get a presentation. What you write makes half of it. Everyone else\'s ideas make the other half.</p><a class="bp-go" href="board.html">Make a presentation</a><small>Nothing is uploaded. Your text and pictures stay in your browser.</small></aside>' +
       "<aside class=\"mi-invite\" aria-labelledby=\"mi-title\"><h2 id=\"mi-title\">Michigan, what would you build?</h2><p>Got a game you wish existed, a question your group chat is split on, or a half-built idea someone else could help finish? Bring it here. A couple of sentences is enough.</p><div><a class=\"mi-share\" href=\"https://github.com/stolyio/stolyio.github.io/issues/new?title=Idea%3A%20&body=My%20idea%20or%20question%3A%0A%0AWhere%20I%20could%20use%20another%20perspective%3A%0A\">Share an idea</a><a href=\"https://github.com/stolyio/stolyio.github.io/issues?q=is%3Aissue%20%22Idea%3A%22%20in%3Atitle\">Browse community ideas</a></div><small>Anyone can read. Posting or replying takes a GitHub account and is public.</small></aside>" + hubHtml() +
       (manage ? '<div class="mng" id="mng"><b>Manage mode.</b> Delete hides an entry on this device right away. To remove it for everyone, tap Copy list and send me the list.<br><button type="button" id="cp">Copy list</button><button type="button" id="rs">Restore all</button> <span id="cpm"></span></div>' : "") +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
