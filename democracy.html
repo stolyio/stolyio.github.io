@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A perfect democracy | IdeaHub</title>
+<meta name="description" content="A first draft of a fair way to decide things together. Every voice counts, no matter how small or how big. Try the demo and tell me how it breaks.">
+<meta name="theme-color" content="#ffcb05">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  /* strictly maize and blue */
+  :root { --bg: #ffcb05; --ink: #00274c; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  [data-theme="dark"] { --bg: #00274c; --ink: #ffcb05; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  a { color: var(--ink); }
+  .chrome { max-width: 760px; margin: 0 auto; padding: 22px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .chrome a.brand { font-weight: 800; text-decoration: none; font-size: 20px; }
+  .chrome a.brand b { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 1px 8px; margin-left: 4px; }
+  button { font: inherit; font-weight: 700; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  button:hover, button:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 20px 70px; }
+  h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.02; letter-spacing: -.03em; margin: 28px 0 12px; }
+  h2 { font-size: 26px; margin: 46px 0 8px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; max-width: 640px; }
+  .lead { font-size: 19px; }
+  .card { border: 3px solid var(--ink); border-radius: 18px; padding: 18px 20px; margin: 16px 0; }
+  ol.rules { list-style: none; counter-reset: r; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
+  ol.rules li { counter-increment: r; border: 3px solid var(--ink); border-radius: 16px; padding: 14px 16px 14px 62px; position: relative; max-width: 640px; }
+  ol.rules li::before { content: counter(r); position: absolute; left: 14px; top: 12px; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  ol.rules b { display: block; font-size: 18px; margin-bottom: 2px; }
+  ol.rules span { display: block; }
+  ul.plain { padding-left: 20px; max-width: 640px; }
+  ul.plain li { margin-bottom: 8px; }
+
+  /* the voices picture: different sizes, same budget */
+  .voices { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 20px 0 6px; max-width: 640px; }
+  .voices figure { margin: 0; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+  .voices .face { max-width: 100%; height: auto !important; aspect-ratio: 1 / 1; }
+  .voices .face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .voices .bar { width: 100%; max-width: 92px; height: 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--ink); }
+  .voices figcaption { font-size: 13px; font-weight: 700; text-align: center; }
+
+  /* the demo */
+  .demo { max-width: 640px; }
+  .meter { height: 22px; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .15s; }
+  .issue { border-top: 3px dashed var(--ink); padding: 14px 0; }
+  .issue:first-of-type { border-top: 0; }
+  .issue label { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: 17px; }
+  .issue .out { font-weight: 600; font-size: 15px; margin-top: 2px; min-height: 22px; }
+  input[type=range] { width: 100%; background: transparent; accent-color: var(--ink); height: 28px; margin: 6px 0 0; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .status { font-weight: 800; font-size: 18px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+  /* mild crowd vs strong few */
+  .cmp { display: grid; gap: 12px; max-width: 640px; margin: 16px 0; }
+  .cmp .side { border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; }
+  .cmp .side b { display: block; margin-bottom: 6px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--bg); display: block; }
+  .dots i.f { background: var(--ink); }
+  .dots.big i { width: 26px; height: 26px; }
+  .fine { font-size: 14px; max-width: 640px; }
+  .src li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <a class="brand" href="index.html">Idea<b>Hub</b></a>
+  <button id="th" type="button">Light/Dark</button>
+</div>
+<main>
+  <h1>A perfect democracy</h1>
+  <p class="lead">Every voice counts, no matter how small and no matter how big. This is a first draft. I know it is not finished, and I would like you to poke holes in it.</p>
+
+  <div class="voices" aria-label="Five characters of different sizes, each with the same bar">
+    <figure><div class="face" style="width:44px;height:44px" data-face="vote-a" data-acc="none" data-mouth="0"></div><div class="bar"></div><figcaption>Quiet</figcaption></figure>
+    <figure><div class="face" style="width:62px;height:62px" data-face="vote-b" data-acc="cap" data-mouth="4"></div><div class="bar"></div><figcaption>New here</figcaption></figure>
+    <figure><div class="face" style="width:80px;height:80px" data-face="vote-c" data-acc="glasses" data-mouth="1"></div><div class="bar"></div><figcaption>Everyday</figcaption></figure>
+    <figure><div class="face" style="width:100px;height:100px" data-face="vote-d" data-acc="sprout" data-mouth="0"></div><div class="bar"></div><figcaption>Loud</figcaption></figure>
+    <figure><div class="face" style="width:124px;height:124px" data-face="vote-e" data-acc="crown" data-mouth="2"></div><div class="bar"></div><figcaption>Famous</figcaption></figure>
+  </div>
+  <p class="fine">Big or small, everyone gets the same bar.</p>
+
+  <h2>First, an honest note</h2>
+  <p>There is a well known result called Arrow's theorem. It says that once there are three or more choices, no ranked voting system can meet a short list of fairness rules all at the same time. So a perfect vote that nobody could ever complain about is not possible.</p>
+  <p>Here, perfect means fair, open and easy to fix. A system that shows its work and can change when it gets something wrong.</p>
+
+  <h2>The rules</h2>
+  <ol class="rules">
+    <li><b>Everyone gets the same voice.</b><span>Each person starts with the same budget of voice credits. Nobody gets extra for being older, richer, louder or more famous.</span></li>
+    <li><b>You spend your voice on what you care about.</b><span>One vote on an issue costs 1 credit. Two votes cost 4, three cost 9, five cost 25. Spreading your votes around is cheap. Piling everything on one issue gets expensive fast.</span></li>
+    <li><b>Big voices get one budget too.</b><span>A company, a club or a celebrity does not get more credits than a neighbor. One person, one budget. Groups can speak, and they speak through their people.</span></li>
+    <li><b>Anyone can raise an issue.</b><span>If enough people back it, it goes on the list. You do not need to know anyone.</span></li>
+    <li><b>A random panel drafts the options.</b><span>People picked by lottery, like jury duty, study the issue and write the choices in plain words. Ireland has used panels of randomly chosen citizens to look at hard questions and recommend what to do, and some of those recommendations went to a national vote.</span></li>
+    <li><b>Some things are not up for a vote.</b><span>A short list of basic rights protects everyone, including the people who lose a vote.</span></li>
+    <li><b>Open books, and decisions expire.</b><span>Tallies are public and the ballots stay private. Every decision gets a review date, so a bad call gets fixed instead of fossilized.</span></li>
+  </ol>
+
+  <h2>Try it</h2>
+  <div class="card demo">
+    <p style="margin-bottom:6px">You have <b>100 voice credits</b>. Slide right to vote for, left to vote against. Watch what it costs.</p>
+    <div class="status" id="status" aria-live="polite">Used 0 of 100. 100 left.</div>
+    <div class="meter" aria-hidden="true"><i id="fill"></i></div>
+    <div id="issues"></div>
+    <div class="row"><button id="reset" type="button">Start over</button></div>
+  </div>
+
+  <h2>A mild crowd and a strong few</h2>
+  <p>This is the part that surprises people. Ten neighbors who mildly like an idea put one vote each on it. That is 10 votes for a total cost of 10 credits.</p>
+  <div class="cmp">
+    <div class="side"><b>Ten neighbors, a little in favor</b><div class="dots" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>1 vote each. 10 votes.</div>
+    <div class="side"><b>Three neighbors, strongly against</b><div class="dots big" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></div>5 votes each costs 25 credits each. 15 votes.</div>
+  </div>
+  <p>Strong feelings can outweigh a mild crowd. That is the point, because it means the people who care most about something get heard. It is also the risk, which is why basic rights sit outside the vote and decisions come up for review.</p>
+
+  <h2>Where it can break</h2>
+  <ul class="plain">
+    <li><b>Proving one person, one budget.</b> If someone can make fake people, they get extra voice. This is the hardest problem and I do not have a clean answer.</li>
+    <li><b>It is harder to explain than one person, one vote.</b> The demo above helps, and it still takes a minute.</li>
+    <li><b>Trading votes in secret.</b> People can team up and swap credits. Public tallies and private ballots make it harder, and it can still happen.</li>
+    <li><b>Panels only advise.</b> A random panel is only useful if the decision makers listen to it.</li>
+  </ul>
+  <p>If you see another way it breaks, say so. That is the whole idea.</p>
+
+  <h2>Where this lives</h2>
+  <p>This page is a character on the <a href="stoly.html#stoly">Stoly map</a>, tied to the Unite button and to the idea that every space has two halves. Open the map and look for it.</p>
+
+  <h2>Sources</h2>
+  <ul class="plain src">
+    <li><a href="https://www.aeaweb.org/doi/10.1257/pandp.20181002">Quadratic voting, Lalley and Weyl (AEA Papers and Proceedings)</a></li>
+    <li><a href="https://plus.maths.org/election-perfection">Plus Maths: why no voting system is perfect</a></li>
+    <li><a href="https://citizensassembly.ie/faq">Citizens' Assembly (Ireland): FAQ</a></li>
+  </ul>
+</main>
+<script src="faces.js"></script>
+<script>
+(function () {
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} }
+  var root = document.documentElement, t = store("theme"); if (t) root.setAttribute("data-theme", t);
+  document.getElementById("th").onclick = function () { var d = root.getAttribute("data-theme") === "dark"; var n = d ? "light" : "dark"; root.setAttribute("data-theme", n); store("theme", n); };
+  faces.mount(document);
+
+  var BUDGET = 100;
+  var ISSUES = ["Longer library hours", "A footbridge over the creek", "Plant more trees on Main Street", "A weekend night bus"];
+  var box = document.getElementById("issues"), inputs = [], outs = [];
+  ISSUES.forEach(function (name, i) {
+    var d = document.createElement("div"); d.className = "issue";
+    d.innerHTML = '<label for="iss' + i + '"><span>' + name + '</span></label>' +
+      '<input id="iss' + i + '" type="range" min="-10" max="10" step="1" value="0">' +
+      '<div class="ends"><span>Against</span><span>For</span></div><div class="out" id="out' + i + '"></div>';
+    box.appendChild(d);
+    inputs.push(d.querySelector("input")); outs.push(d.querySelector(".out"));
+    inputs[i].addEventListener("input", function () { clamp(i); show(); });
+  });
+  function used(skip) { var s = 0; inputs.forEach(function (e, j) { if (j !== skip) s += Math.pow(+e.value, 2); }); return s; }
+  function clamp(i) {
+    var v = +inputs[i].value, room = BUDGET - used(i), cap = Math.floor(Math.sqrt(Math.max(0, room)));
+    if (Math.abs(v) > cap) inputs[i].value = v < 0 ? -cap : cap;
+  }
+  function show() {
+    var u = used(-1), left = BUDGET - u;
+    document.getElementById("status").textContent = "Used " + u + " of " + BUDGET + ". " + left + " left.";
+    document.getElementById("fill").style.width = (u / BUDGET * 100) + "%";
+    inputs.forEach(function (e, i) {
+      var v = +e.value, c = v * v, side = v > 0 ? "for" : "against", a = Math.abs(v);
+      e.setAttribute("aria-valuetext", v === 0 ? "no votes" : a + (a === 1 ? " vote " : " votes ") + side);
+      outs[i].textContent = v === 0 ? "No votes. Costs 0." : a + (a === 1 ? " vote " : " votes ") + side + ". Costs " + c + (c === 1 ? " credit." : " credits.");
+    });
+  }
+  document.getElementById("reset").onclick = function () { inputs.forEach(function (e) { e.value = 0; }); show(); };
+  show();
+})();
+</script>
+</body>
+</html>

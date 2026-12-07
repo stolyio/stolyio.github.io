@@ -54,6 +54,7 @@
   .reg { fill: none; stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .rl { font: 800 calc(15px * var(--ls, 1)) var(--sans); letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(5px * var(--ls, 1)); pointer-events: none; }
   .rt { fill: none; stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .nd.spirit .body { stroke-dasharray: 7 5; }
   .lk { fill: none; stroke: var(--ink); stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
   .lk.kin { stroke-width: 1px; stroke-dasharray: 1 5; }
   .lk.invest { stroke-width: 3px; }
@@ -90,7 +91,7 @@
   .ff { fill: none; stroke: var(--f); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
   .ew { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8px; vector-effect: non-scaling-stroke; }
   .pp { fill: var(--ink); }
-  .lb { display: none; font: 700 calc(12px * var(--ls, 1)) var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(4px * var(--ls, 1)); stroke-linejoin: round; pointer-events: none; transform: translateY(calc(var(--ry, 20px) + 14px * var(--ls, 1))); }
+  .lb { display: block; font: 700 calc(12px * var(--ls, 1)) var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(4px * var(--ls, 1)); stroke-linejoin: round; pointer-events: none; transform: translateY(calc(var(--ry, 20px) + 14px * var(--ls, 1))); }
   .nd.big .lb, #map.zhi .lb, .nd.sel .lb, .nd.nb .lb, .nd.hit .lb, .nd:hover .lb, .nd:focus-visible .lb { display: block; }
   .nd.sel .body { stroke-width: 5px; }
   .tip { font: 600 12px var(--sans); fill: var(--ink); }
@@ -249,7 +250,8 @@
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
 
   // ---------- spaces ----------
-  var BASE = ["stoly", "umich", "osu"];
+  var BASE = ["globe", "stoly", "umich", "osu", "detroit", "athens", "florence"];
+  var SPACE_NAMES = { globe: "Nebula" };
   function getSpaces() { try { return JSON.parse(store("stolySpaces") || "[]"); } catch (e) { return []; } }
   function getMine() { try { return JSON.parse(store("stolyMine") || "[]"); } catch (e) { return []; } }
   function getKept() { try { return JSON.parse(store("stolyLinks") || "[]"); } catch (e) { return []; } }
@@ -263,13 +265,13 @@
     var c = getSpaces().filter(function (s) { return s.id === h; })[0];
     return c ? c.id : "stoly";
   }
-  function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; return c ? c.name : id; }
+  function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; if (c) return c.name; var sn = (D.nodes || []).filter(function (n) { return n.id === id && n.kind === "space"; })[0]; return SPACE_NAMES[id] || (sn ? sn.name : id); }
 
   // ---------- characters ----------
-  var KIND = { space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
-  var KINDNAME = { space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
+  var KIND = { spirit: 28, concept: 30, space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
+  var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
-  var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1 };
+  var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
   var ROLES = { "Spark": "Starts things.", "Wild card": "Surprises everyone, itself included.", "Friendly rival": "Makes everyone better by pushing back.", "Quiet builder": "Does the work nobody sees.", "Storyteller": "Remembers why it matters.", "Peacemaker": "Keeps the table together.", "Scout": "Finds the next thing first." };
@@ -286,10 +288,10 @@
   }
   function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
   function defaultAcc(n, R) {
-    if (n.hub) return n.id === "stoly" ? "sprout" : "cap";
+    if (n.hub) return n.id === "stoly" ? "sprout" : n.id === "globe" ? "none" : "cap";
     if (n.id === "goat") return "crown";
     if (n.kind === "odd") return ["party", "shades", "glasses", "cap", "crown", "beret"][Math.floor(R() * 6)];
-    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "party", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
+    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "none", campus: "cap", event: "crown", company: "none", product: "none", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
     return m[n.kind] || "none";
   }
   function accessory(a, r, n) {
@@ -303,7 +305,7 @@
       case "cap": front = '<path class="ac" d="' + p("M", -.86, -.92, "L", 0, -1.22, "L", .86, -.92, "L", 0, -.66, "Z") + '"/><path class="ao" d="' + p("M", .72, -.9, "L", .78, -.5) + '"/><circle class="ac" cx="' + s(.78) + '" cy="' + s(-.46) + '" r="' + s(.07) + '"/>'; break;
       case "antenna": back = '<path class="ao" d="' + p("M", 0, -.9, "L", .16, -1.34) + '"/>' + (n && n.kind === "company" ? '<rect class="ac" x="' + s(.05) + '" y="' + s(-1.55) + '" width="' + s(.24) + '" height="' + s(.24) + '"/>' : '<circle class="ac" cx="' + s(.16) + '" cy="' + s(-1.42) + '" r="' + s(.12) + '"/>'); break;
       case "beret": front = '<ellipse class="ac" cx="' + s(-.08) + '" cy="' + s(-.95) + '" rx="' + s(.66) + '" ry="' + s(.26) + '"/><circle class="ac" cx="' + s(.02) + '" cy="' + s(-1.24) + '" r="' + s(.07) + '"/>'; break;
-      case "bulb": back = '<path class="ao" d="' + p("M", 0, -.9, "L", 0, -1.08) + '"/><circle cx="0" cy="' + s(-1.35) + '" r="' + s(.26) + '" fill="var(--bg)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/><rect class="ac" x="' + s(-.12) + '" y="' + s(-1.12) + '" width="' + s(.24) + '" height="' + s(.12) + '"/><path class="ao" style="stroke-width:2px" d="' + p("M", -.42, -1.62, "L", -.55, -1.72, "M", 0, -1.74, "L", 0, -1.9, "M", .42, -1.62, "L", .55, -1.72) + '"/>'; break;
+      case "bulb": back = '<circle cx="0" cy="' + s(-1.2) + '" r="' + s(.3) + '" fill="var(--bg)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/><rect class="ac" x="' + s(-.13) + '" y="' + s(-.95) + '" width="' + s(.26) + '" height="' + s(.14) + '"/><path class="ao" style="stroke-width:2px" d="' + p("M", -.5, -1.48, "L", -.66, -1.58, "M", 0, -1.66, "L", 0, -1.84, "M", .5, -1.48, "L", .66, -1.58) + '"/>'; break;
       case "glasses": front = '<circle class="ff" cx="' + s(-.3) + '" cy="' + s(-.12) + '" r="' + s(.24) + '"/><circle class="ff" cx="' + s(.3) + '" cy="' + s(-.12) + '" r="' + s(.24) + '"/><path class="ff" d="' + p("M", -.06, -.12, "L", .06, -.12) + '"/>'; break;
       case "shades": front = '<ellipse class="af" cx="' + s(-.3) + '" cy="' + s(-.1) + '" rx="' + s(.27) + '" ry="' + s(.18) + '"/><ellipse class="af" cx="' + s(.3) + '" cy="' + s(-.1) + '" rx="' + s(.27) + '" ry="' + s(.18) + '"/><path class="ff" d="' + p("M", -.04, -.14, "L", .04, -.14) + '"/>'; break;
       case "party": back = '<path class="ac" d="' + p("M", -.32, -.88, "L", .32, -.88, "L", .04, -1.6, "Z") + '"/><circle class="ac" cx="' + s(.04) + '" cy="' + s(-1.62) + '" r="' + s(.09) + '"/>'; break;
@@ -364,12 +366,15 @@
     var custom = getSpaces().filter(function (s) { return s.id === sp; })[0];
     var tmap = {}; D.tribes.forEach(function (t) { tmap[t.id] = t; });
     tmap.yours = { id: "yours", label: "Yours", space: sp };
+    tmap.inside = { id: "inside", label: "Spaces inside", space: sp };
     nodes = []; byId = {};
     function add(src, mine) {
       var n = {}; for (var k in src) n[k] = src[k];
       n.tags = n.tags || []; n.mine = !!mine;
       n.hub = n.id === sp && n.kind === "space";
       if (n.hub) n.side = 0; else if (n.tribe === "you") n.side = 0; else if (n.space === sp) n.side = -1; else n.side = 1;
+      // a space inside this one (like umich inside the Nebula) is drawn on this space's half, in its own group
+      if (!n.hub && n.parent === sp) { n.side = -1; n.tribe = "inside"; }
       if (n.hub) n.tribe = "hub";
       nodes.push(n); byId[n.id] = n;
     }
@@ -390,6 +395,9 @@
       if (n.side < 0 && sp !== "stoly" && !n.hub) n.r *= 1.2;
       n.big = n.hub || n.deg >= 5 || !!BIGKIND[n.kind];
     });
+    // the most widely known characters are drawn as big as Stoly, or bigger
+    var ref = byId.stoly ? byId.stoly.r : 48;
+    nodes.forEach(function (n) { if (n.fame && !n.hub) { n.r = Math.max(n.r, ref * (n.fame === 2 ? 1.22 : 1)); n.big = true; } });
     // tribes present
     var cnt = {}; nodes.forEach(function (n) { if (!n.hub) cnt[n.tribe] = (cnt[n.tribe] || 0) + 1; });
     tribesUsed = Object.keys(cnt).map(function (id) { return { id: id, label: (tmap[id] || { label: id }).label, note: (tmap[id] || {}).note, n: cnt[id], side: 0 }; });
@@ -419,7 +427,7 @@
     var PR = rng("pack" + space), i, j, a, b, dx, dy, d, mn, it, hubC = { x: 0, y: 0, R: 100, fixed: true };
     tribesUsed.forEach(function (t, idx) {
       var mem = nodes.filter(function (n) { return n.tribe === t.id; });
-      t.R = Math.max(80, Math.sqrt(mem.reduce(function (s0, n) { return s0 + Math.pow(n.r + 20, 2); }, 0) / 0.75));
+      t.R = Math.max(80, Math.sqrt(mem.reduce(function (s0, n) { return s0 + Math.pow(n.r + 20, 2); }, 0) / 0.6));
       t.x = t.side * (t.R + 160 + PR() * 800); t.y = t.side === 0 ? 520 : (PR() - .5) * 600;
     });
     for (it = 0; it < 700; it++) {
@@ -430,7 +438,7 @@
       });
       var all = tribesUsed.concat([hubC]);
       for (i = 0; i < all.length; i++) for (j = i + 1; j < all.length; j++) {
-        a = all[i]; b = all[j]; dx = b.x - a.x; dy = b.y - a.y; d = Math.sqrt(dx * dx + dy * dy) || 0.1; mn = a.R + b.R + 22;
+        a = all[i]; b = all[j]; dx = b.x - a.x; dy = b.y - a.y; d = Math.sqrt(dx * dx + dy * dy) || 0.1; mn = a.R + b.R + 40;
         if (d < mn) { var push = (mn - d) * 0.5; dx /= d; dy /= d; if (!a.fixed) { a.x -= dx * push * (b.fixed ? 2 : 1); a.y -= dy * push * (b.fixed ? 2 : 1); } if (!b.fixed) { b.x += dx * push * (a.fixed ? 2 : 1); b.y += dy * push * (a.fixed ? 2 : 1); } }
       }
       tribesUsed.forEach(function (t) { if (t.side < 0 && t.x > -(t.R + 30)) t.x = -(t.R + 30); if (t.side > 0 && t.x < t.R + 30) t.x = t.R + 30; });
@@ -489,7 +497,7 @@
     var dv = mk("line", { "class": "dv", x1: 0, y1: -4000, x2: 0, y2: 4000 }); gDv.appendChild(dv);
     links.forEach(function (L) { var p = mk("path", { "class": "lk " + L.t + (L.a.side * L.b.side < 0 ? " x" : "") }); L.el = p; gLk.appendChild(p); var t = mk("title", {}); t.textContent = L.a.name + " and " + L.b.name + (L.label ? ": " + L.label : ""); p.appendChild(t); });
     nodes.forEach(function (n) {
-      var g = mk("g", { "class": "nd " + (n.hub ? "hub me" : (n.side < 0 || n.tribe === "you" ? "me" : "us")) + (n.big ? " big" : ""), tabindex: 0, role: "button", "aria-label": n.name + ", " + (KINDNAME[n.kind] || n.kind) });
+      var g = mk("g", { "class": "nd" + (n.kind === "spirit" ? " spirit" : "") + " " + (n.hub ? "hub me" : (n.side < 0 || n.tribe === "you" ? "me" : "us")) + (n.big ? " big" : ""), tabindex: 0, role: "button", "aria-label": n.name + ", " + (KINDNAME[n.kind] || n.kind) });
       g.dataset.id = n.id; n.el = g;
       var hv = mk("g", { "class": "hv" }), sw = mk("g", { "class": "sw", style: "animation-delay:-" + f1((hash(n.id) % 70) / 10) + "s;animation-duration:" + f1(5 + (hash(n.id + "d") % 40) / 10) + "s" });
       sw.innerHTML = charSVG(n, n.r); hv.appendChild(sw); g.appendChild(hv);
@@ -769,7 +777,7 @@
   // ---------- spaces dialog, list view, help ----------
   var dlg = $("#spaces");
   $("#bSpaces").onclick = function () {
-    var all = BASE.map(function (i) { return { id: i, name: i }; }).concat(getSpaces());
+    var all = BASE.map(function (i) { return { id: i, name: spaceName(i) }; }).concat(getSpaces());
     $("#spList").innerHTML = all.map(function (s) { return '<button class="' + (s.id === space ? "" : "ghost") + '" data-sp="' + esc(s.id) + '">' + esc(s.name) + "</button>"; }).join("");
     $$("[data-sp]", dlg).forEach(function (b) { b.onclick = function () { dlg.close(); go(b.dataset.sp); }; });
     dlg.showModal();
