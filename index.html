@@ -447,7 +447,7 @@
     },
     {
       area: "ideas", title: "Mindspace",
-      blurb: "One picture of a mind. Ten lights around a core that is half me and half us.",
+      blurb: "One picture of a mind. Ten lights around a core that belongs to everyone.",
       href: "mindspace.html"
     },
     {
@@ -487,6 +487,23 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-offcenter", area: "log", date: "Dec 7, 2026",
+      title: "Out of the middle",
+      blurb: "I didn't like being at the center, so I left it.",
+      body: [
+        "I didn't like sitting at the center, so I moved. On the map, the middle is empty now. It's just the seam between the two halves, and my character joined my half with everyone else's. In Mindspace, the core belongs to everyone, and I'm a small light off to the side with no thread to the middle.",
+        "Nobody needs to be at the center for this to work."
+      ]
+    },
+    {
+      slug: "log-autoupdate", area: "log", date: "Dec 7, 2026",
+      title: "Updates arrive on their own",
+      blurb: "Nobody has to clear anything to see the newest version.",
+      body: [
+        "The site and the installed app now check for a new version each time you come back to them, and they ask the server instead of trusting an old copy. Once in a while the page will refresh itself when you return. That's the new version arriving."
+      ]
+    },
     {
       slug: "log-morevoices", area: "log", date: "Dec 7, 2026",
       title: "More voices",
@@ -971,7 +988,8 @@
       blurb: "My mind, in a single picture.",
       body: [
         "I asked for my mind in a single picture, and for the tab to be called Mindspace. At the middle is a core that's half me and half us. Around it are ten lights: an idea, play, the story in panels, everyone together, something growing, a door that's open, a maybe, one place everything stems from, a conversation, and a big star far off that I'm working toward.",
-        "Tap the lights on the Mindspace page. I'm sure there are more."
+        "Tap the lights on the Mindspace page. I'm sure there are more.",
+        "Update: I moved out of the middle later. The core is all of us now, and I'm a small light off to the side."
       ]
     },
     {
@@ -1415,7 +1433,16 @@
 
     window.addEventListener("hashchange", route);
   route();
-  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    var hadSW = !!navigator.serviceWorker.controller, freshSW = false;
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadSW) freshSW = true; });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+      if (freshSW && !document.querySelector("dialog[open]")) location.reload();
+    });
+  }
 })();
 </script>
 </body>

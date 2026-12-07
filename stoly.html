@@ -218,7 +218,7 @@
   <div class="acts"><button id="sp-make">Make it</button><button id="sp-close" class="ghost">Close</button></div>
 </dialog>
 
-<script src="stoly-data.js?v=20261207e"></script>
+<script src="stoly-data.js?v=20261207f"></script>
 <script>
 (function () {
   "use strict";
@@ -252,7 +252,16 @@
       '<p><b>Android or desktop Chrome:</b> open the browser menu and choose Install app.</p>' +
       '<p class="fine">There is no store, no account and no cost. It is just this page, saved to your device.</p>');
   }
-  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    var hadSW = !!navigator.serviceWorker.controller, freshSW = false;
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadSW) freshSW = true; });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+      if (freshSW && !document.querySelector("dialog[open]")) location.reload();
+    });
+  }
 
   // ---------- spaces ----------
   var BASE = ["globe", "stoly", "umich", "osu", "detroit", "athens", "florence"];
@@ -278,6 +287,8 @@
   var KINDNAME = { spirit: "spirit", concept: "concept", space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", leader: "leader", athlete: "athlete", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
   var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
   var SPECIAL = { angel: "halo", devil: "horns", demon: "horns" };
+  // the owner does not sit in the middle: in their own space the center stays empty and they join their half like everyone else
+  var DETACH = { stoly: 1 };
   var OUT = { horns: 1, antenna: 1, moustache: 1, propeller: 1, beret: 1 };
   var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
   var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
@@ -295,7 +306,8 @@
   }
   function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
   function defaultAcc(n, R) {
-    if (n.hub) return n.id === "stoly" ? "sprout" : n.id === "globe" ? "none" : "cap";
+    if (DETACH[n.id]) return "sprout";
+    if (n.hub) return n.id === "globe" ? "none" : "cap";
     if (n.id === "goat" || n.id === "martin") return "crown";
     if (SPECIAL[n.id]) return SPECIAL[n.id];
     if (n.kind === "odd") return ["party", "shades", "glasses", "cap", "crown", "beret"][Math.floor(R() * 6)];
@@ -379,11 +391,12 @@
     function add(src, mine) {
       var n = {}; for (var k in src) n[k] = src[k];
       n.tags = n.tags || []; n.mine = !!mine;
-      n.hub = n.id === sp && n.kind === "space";
+      n.hub = n.id === sp && n.kind === "space" && !DETACH[sp];
       if (n.hub) n.side = 0; else if (n.tribe === "you") n.side = 0; else if (n.space === sp) n.side = -1; else n.side = 1;
       // a space inside this one (like umich inside the Nebula) is drawn on this space's half, in its own group
       if (!n.hub && n.parent === sp) { n.side = -1; n.tribe = "inside"; }
       if (n.hub) n.tribe = "hub";
+      if (DETACH[sp] && n.id === sp) { n.side = -1; n.tribe = "roots"; }
       nodes.push(n); byId[n.id] = n;
     }
     D.nodes.forEach(function (n) { if (n.space && n.space !== sp) return; add(n, false); });

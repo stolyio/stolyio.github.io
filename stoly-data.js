@@ -69,6 +69,8 @@ window.STOLY = {
     {"id": "rise", "name": "Rise together", "tribe": "sparks", "kind": "idea", "blurb": "Start at the bottom, climb, and bring people with you.", "gives": "A hand up", "gets": "A crew", "tags": ["rise", "community"], "href": "index.html#log-red", "space": "stoly"},
     {"id": "log", "name": "Log", "tribe": "log", "kind": "page", "blurb": "Short notes in the order they happened. Newest first.", "gives": "A running record", "gets": "Corrections", "tags": ["notebooks"], "href": "index.html#log", "space": "stoly"},
     {"id": "l-two-kinds-of-strength", "name": "Two kinds of strength", "tribe": "roots", "kind": "idea", "blurb": "Gathering things, and being at peace with yourself.", "gives": "An idea to chew on", "gets": "Pushback", "tags": ["curiosity"], "href": "index.html#two-kinds-of-strength", "space": "stoly"},
+    {"id": "l-log-offcenter", "name": "Out of the middle", "tribe": "log", "kind": "note", "blurb": "I didn't like being at the center, so I left it.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-offcenter", "space": "stoly"},
+    {"id": "l-log-autoupdate", "name": "Updates arrive on their own", "tribe": "log", "kind": "note", "blurb": "Nobody has to clear anything to see the newest version.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-autoupdate", "space": "stoly"},
     {"id": "l-log-morevoices", "name": "More voices", "tribe": "log", "kind": "note", "blurb": "Seventeen more people, each checked against a source.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-morevoices", "space": "stoly"},
     {"id": "l-log-action", "name": "Take action", "tribe": "log", "kind": "note", "blurb": "Do the next thing.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-action", "space": "stoly"},
     {"id": "l-log-evenmore", "name": "Even more names", "tribe": "log", "kind": "note", "blurb": "Twelve more people, each checked first.", "gives": "A thought, written down", "gets": "A doubt or a better idea", "tags": ["notebooks"], "href": "index.html#log-evenmore", "space": "stoly"},
@@ -466,6 +468,8 @@ window.STOLY = {
     {"id": "magic", "name": "Magic Johnson", "tribe": "athletes", "kind": "athlete", "blurb": "Born in Lansing, Michigan. He led Michigan State to the 1979 national title over Larry Bird's Indiana State, then won five NBA championships and three MVP awards with the Lakers.", "gives": "Five NBA titles", "gets": "A hometown college", "tags": ["rise", "stage", "rivalry"], "src": [["Wikipedia: Magic Johnson", "https://en.wikipedia.org/wiki/Magic_Johnson"]], "dates": "born 1959"}
   ],
   links: [
+    {"a": "l-log-offcenter", "b": "log", "t": "kin"},
+    {"a": "l-log-autoupdate", "b": "log", "t": "kin"},
     {"a": "l-log-morevoices", "b": "log", "t": "kin"},
     {"a": "l-log-action", "b": "log", "t": "kin"},
     {"a": "l-log-evenmore", "b": "log", "t": "kin"},
@@ -1061,6 +1065,10 @@ window.STOLY = {
     {"a": "l-log-morevoices", "b": "kendrick", "t": "tie"},
     {"a": "l-log-morevoices", "b": "feynman", "t": "tie"},
     {"a": "l-log-morevoices", "b": "schembechler", "t": "tie"},
-    {"a": "l-log-morevoices", "b": "jej", "t": "tie"}
+    {"a": "l-log-morevoices", "b": "jej", "t": "tie"},
+    {"a": "l-log-offcenter", "b": "stoly", "t": "tie"},
+    {"a": "l-log-offcenter", "b": "c-noego", "t": "tie"},
+    {"a": "l-log-offcenter", "b": "mindspace", "t": "tie"},
+    {"a": "l-log-autoupdate", "b": "app", "t": "tie"}
   ]
 };

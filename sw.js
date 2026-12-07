@@ -1,5 +1,5 @@
-/* Offline support. Network first, so people always get the newest version, with a saved copy as backup. */
-var CACHE = "stoly-v2";
+/* Offline support. Network first and always revalidated, so people get the newest version right away, with a saved copy as backup. */
+var CACHE = "stoly-v3";
 var FILES = ["./", "index.html", "stoly.html", "stoly-data.js", "faces.js", "democracy.html", "social.html", "fliers.html", "games.html", "music.html", "mindspace.html", "storyboard.html", "play.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
@@ -18,7 +18,7 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
