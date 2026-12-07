@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Michigan, what would you build? | IdeaHub</title>
+<meta name="description" content="Bring a half-built idea and tell us where another perspective would help.">
+<meta property="og:title" content="Michigan, what would you build?"><meta property="og:description" content="Got an idea your group chat should build? Bring the rough version to IdeaHub.">
+<style>
+*{box-sizing:border-box}html{border-top:5px solid #00274c;background:#fffcf0;color:#222;font:18px/1.55 system-ui,sans-serif}body{margin:0;border-top:3px solid #ffcb05}header,main,footer{max-width:700px;padding:24px;margin:auto}header a{font-weight:800;text-decoration:none}header b{background:#00274c;color:#ffcb05;padding:2px 6px;border-radius:5px}h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.06;letter-spacing:-.05em;margin:0}a{color:inherit;text-underline-offset:.16em}form{border-left:4px solid #ffcb05;background:#f2f0e5;padding:20px;margin:28px 0}label{font-weight:650;display:block}textarea,input{width:100%;font:inherit;background:#fffcf0;color:#222;border:1px solid #96948c;border-radius:4px;padding:10px}textarea{min-height:110px;resize:vertical;margin-top:6px}button{font:inherit;cursor:pointer;border:0;border-radius:5px;background:#00274c;color:#ffcb05;padding:8px 14px;font-weight:650}.actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.hint,footer{font-size:.88rem}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #467cab;outline-offset:3px}
+@media(prefers-color-scheme:dark){html,textarea,input{background:#141414;color:#eee}form{background:#242424}}
+</style></head><body><header><a href="./">Idea<b>Hub</b></a> / Join</header>
+<main><h1>Michigan, what would you build?</h1><p>Think of the last time someone in your group chat said, “Someone should make that.” What was it? Bring the rough version and tell us which part you could use a hand with.</p>
+<form method="get" action="https://github.com/stolyio/stolyio.github.io/issues/new">
+<input type="hidden" name="title" value="Idea: "><label for="idea">What’s your idea?</label><textarea id="idea" name="body" required maxlength="1500" placeholder="I’d love to build… The part I’m stuck on is…"></textarea>
+<p class="hint">Continue to GitHub to review your draft. Posting is public and requires a GitHub account.</p><button>Review on GitHub</button></form>
+<div class="actions"><a href="https://github.com/stolyio/stolyio.github.io/issues?q=is%3Aissue%20%22Idea%3A%22%20in%3Atitle">Browse community ideas</a><button type="button" id="copy">Copy invitation link</button></div>
+<p id="status" role="status" class="hint"></p><input hidden readonly id="manual" aria-label="Invitation link"></main><footer>IdeaHub · <a href="./">All topics</a></footer>
+<script>
+const shareURL=new URL('join.html',location.href).href;
+document.getElementById('copy').onclick=async()=>{
+ const status=document.getElementById('status');
+ try{await navigator.clipboard.writeText(shareURL);status.textContent='Invitation link copied.'}
+ catch{const field=document.getElementById('manual');field.hidden=false;field.value=shareURL;field.focus();field.select();status.textContent='Copy the selected invitation link.'}
+};
+document.querySelector('form').onsubmit=event=>{
+ const fields=event.currentTarget.elements;
+ const idea=fields.body.value.trim();
+ if(!idea){event.preventDefault();fields.body.value='';fields.body.reportValidity();return}
+ fields.title.value='Idea: '+idea.split('\n')[0].slice(0,80);
+};
+</script></body></html>
