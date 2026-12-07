@@ -3,264 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mike Stolmeier | stoly.io</title>
+<title>stoly.io</title>
 <meta name="description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
-<meta name="theme-color" content="#f5f1e8">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://stoly.io">
-<meta property="og:title" content="Mike Stolmeier">
-<meta property="og:description" content="Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
+<meta property="og:url" content="https://stolyio.github.io">
+<meta property="og:title" content="stoly.io">
+<meta property="og:description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23ffcb05'%3ES%3C/text%3E%3C/svg%3E">
+<script>
+  // Set the theme before first paint so there is no flash.
+  (function () {
+    var t = "";
+    try { t = localStorage.getItem("theme") || ""; } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 
 <style>
   :root {
-    --paper: #f5f1e8;
-    --ink: #101826;
-    --muted: #5b6475;
-    --rule: #d8d1c0;
-    --hl: rgba(255, 203, 5, 0.9);
-    --accent: #00274c;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --bg: #fffcf0;
+    --ink: #1c1b1a;
+    --muted: #6f6e69;
+    --faint: #b7b5ac;
+    --rule: #e6e4d9;
+    --soft: #f2f0e5;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0d1420;
-      --ink: #eee9dc;
-      --muted: #9aa3b5;
-      --rule: #243044;
-      --hl: rgba(255, 203, 5, 0.38);
-      --accent: #ffcb05;
-    }
+  [data-theme="dark"] {
+    --bg: #100f0f;
+    --ink: #cecdc3;
+    --muted: #878580;
+    --faint: #575653;
+    --rule: #282726;
+    --soft: #1c1b1a;
   }
-
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--paper);
+    background: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 1.0625rem;
+    font-size: 18px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-
-  .wrap {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 28px 24px 64px;
-  }
+  body.home { --w: 1040px; }
+  body.topic { --w: 690px; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; border-radius: 3px; }
+  .in { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 
   /* top bar */
-  .bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.02em;
-    color: var(--muted);
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--rule);
+  .bar { padding: 36px 0 0; }
+  .bar .in { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .crumb { color: var(--muted); }
+  .crumb a { color: var(--ink); text-decoration: none; }
+  .crumb .sep { margin: 0 6px; color: var(--faint); }
+  .top { display: flex; align-items: center; gap: 22px; }
+  .top a { color: var(--muted); text-decoration: none; }
+  .top a:hover { color: var(--ink); }
+  .switch {
+    width: 40px; height: 22px; padding: 0;
+    border: 1px solid var(--rule); border-radius: 11px;
+    background: var(--soft); position: relative; cursor: pointer;
   }
-  .bar .logo { color: var(--ink); font-weight: 600; text-decoration: none; }
-  .bar .logo span { color: var(--accent); }
-  .bar .clock { text-align: right; white-space: nowrap; }
-  .dot {
-    display: inline-block;
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: #2fb36b;
-    margin-right: 8px;
-    vertical-align: 1px;
+  .switch .knob {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--muted); transition: transform 0.2s ease;
   }
+  [data-theme="dark"] .switch .knob { transform: translateX(18px); }
 
-  /* hero */
-  .hero { padding: clamp(56px, 12vw, 120px) 0 clamp(48px, 9vw, 88px); }
-  h1 {
-    font-family: var(--serif);
-    font-weight: 700;
-    font-size: clamp(2.8rem, 9.5vw, 5.4rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    margin: 0 0 28px;
-  }
-  h1 mark {
-    color: inherit;
-    background: linear-gradient(transparent 60%, var(--hl) 60%, var(--hl) 92%, transparent 92%);
-    padding: 0 0.06em;
-    margin: 0 -0.06em;
-  }
-  .lead {
-    font-size: clamp(1.1rem, 2.6vw, 1.3rem);
-    line-height: 1.55;
-    max-width: 34em;
-    margin: 0;
-  }
-  .lead b { font-weight: 600; }
+  /* shared */
+  h1 { font-size: 2.1rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 18px; }
+  h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 600; margin: 2.2em 0 0.7em; }
+  p { margin: 0 0 1.05em; }
+  ul { margin: 0 0 1.2em; padding-left: 1.4em; }
+  li { margin: 0.2em 0; padding-left: 0.2em; }
+  li::marker { color: var(--faint); }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--muted); }
+  .chip i { width: 9px; height: 9px; border-radius: 2px; background: var(--c); display: inline-block; }
 
-  /* rows */
-  .label {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    margin: 0 0 18px;
+  /* home */
+  .grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; padding-top: 64px; padding-bottom: 72px; }
+  .side { position: sticky; top: 24px; align-self: start; font-size: 0.95rem; }
+  .sn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 5px 10px; margin: 0 -10px;
+    border-radius: 6px; color: var(--muted); text-decoration: none;
   }
-  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-  .row {
-    display: grid;
-    grid-template-columns: 56px 1fr;
-    gap: 4px 12px;
-    padding: 24px 0 24px 0;
-    border-bottom: 1px solid var(--rule);
-    position: relative;
-    transition: padding-left 0.2s ease;
-  }
-  .row::before {
-    content: "";
-    position: absolute;
-    left: 0; top: -1px; bottom: -1px;
-    width: 3px;
-    background: var(--hl);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 0.2s ease;
-  }
-  @media (hover: hover) {
-    .row:hover { padding-left: 14px; }
-    .row:hover::before { transform: scaleY(1); }
-  }
-  .row .n {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    color: var(--muted);
-    padding-top: 0.55em;
-    grid-row: span 2;
-  }
-  .row h2 {
-    font-family: var(--serif);
-    font-weight: 700;
-    font-size: 1.55rem;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-  .row p { margin: 0; color: var(--muted); max-width: 32em; }
+  .sn:hover { color: var(--ink); background: var(--soft); }
+  .sn.on { color: var(--ink); background: var(--soft); }
+  .sn .sq { width: 9px; height: 9px; border-radius: 2px; background: var(--c); flex: none; }
+  .grp { margin: 22px 0 6px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .lead { color: var(--muted); max-width: 32em; margin-bottom: 28px; }
+  .search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--rule); border-radius: 8px; padding: 0 14px; max-width: 520px; color: var(--muted); background: var(--bg); }
+  .search:focus-within { border-color: var(--muted); }
+  .search svg { width: 18px; height: 18px; flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 0.95rem; padding: 11px 0; outline: none; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 22px 0 6px; font-size: 0.95rem; border-bottom: 1px solid var(--rule); }
+  .tabs button { border: 0; background: none; color: var(--muted); font: inherit; padding: 8px 0 9px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .row:hover .ttl { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  .tile { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--bg)); }
+  .tile svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .txt { display: grid; min-width: 0; }
+  .ttl { font-weight: 600; font-size: 1.05rem; line-height: 1.35; }
+  .bl { color: var(--muted); font-size: 0.93rem; line-height: 1.45; }
+  .row.ext .ttl::after { content: "\2197"; font-weight: 400; font-size: 0.85em; color: var(--faint); margin-left: 5px; }
+  .empty { color: var(--muted); padding: 28px 0; }
 
-  /* contact */
-  .contact { margin-top: clamp(48px, 9vw, 80px); }
-  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .links a {
-    display: inline-block;
-    font-family: var(--mono);
-    font-size: 0.875rem;
-    color: var(--ink);
-    text-decoration: none;
-    padding: 9px 16px;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-  .links a:hover, .links a:focus-visible {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* reading page */
+  .read { padding-top: 56px; padding-bottom: 40px; }
+  .read .meta { margin: -6px 0 26px; }
+  .read a.ext::after { content: "\2197"; font-size: 0.8em; color: var(--faint); margin-left: 2px; }
+  .read p a, .read li a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  .read p a:hover, .read li a:hover { text-decoration-color: var(--ink); }
+  .pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 3em; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 0.95rem; }
+  .pager a { color: var(--muted); text-decoration: none; }
+  .pager a:hover { color: var(--ink); }
 
-  footer {
-    margin-top: clamp(56px, 10vw, 96px);
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
+  /* footer */
+  .foot { padding: 20px 0 56px; color: var(--muted); font-size: 0.85rem; }
+  .foot .in { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-  /* entrance */
-  @media (prefers-reduced-motion: no-preference) {
-    .rise { opacity: 0; transform: translateY(14px); animation: rise 0.7s cubic-bezier(.2,.7,.2,1) forwards; }
-    .rise:nth-child(2) { animation-delay: 0.08s; }
-    .rise:nth-child(3) { animation-delay: 0.16s; }
-    .rise:nth-child(4) { animation-delay: 0.24s; }
-    .rows .row { opacity: 0; animation: rise 0.6s cubic-bezier(.2,.7,.2,1) forwards; }
-    .rows .row:nth-child(1) { animation-delay: 0.30s; }
-    .rows .row:nth-child(2) { animation-delay: 0.38s; }
-    .rows .row:nth-child(3) { animation-delay: 0.46s; }
-    .rows .row:nth-child(4) { animation-delay: 0.54s; }
-    @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 40px; }
+    .side { display: none; }
+    .bar { padding-top: 24px; }
+    h1 { font-size: 1.8rem; }
   }
-
   @media (max-width: 520px) {
-    .wrap { padding: 20px 20px 48px; }
-    .row { grid-template-columns: 38px 1fr; }
-    .row h2 { font-size: 1.35rem; }
+    body { font-size: 17px; }
+    .row { grid-template-columns: 44px minmax(0, 1fr); }
+    .row .chip { display: none; }
+    .tile { width: 44px; height: 44px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .read, .grid { animation: in 0.4s ease both; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   }
 </style>
 </head>
-<body>
-<div class="wrap">
+<body class="home">
 
-  <header class="bar">
-    <a class="logo" href="/">stoly<span>.io</span></a>
-    <div class="clock"><span class="dot" aria-hidden="true"></span>Ann Arbor <span id="time"></span></div>
-  </header>
+<header class="bar">
+  <div class="in">
+    <div class="crumb"><a href="#">stoly.io</a><span class="sep">/</span><span id="crumb">Topics</span></div>
+    <nav class="top">
+      <a href="#about">About</a>
+      <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
+    </nav>
+  </div>
+</header>
 
-  <main>
-    <section class="hero">
-      <h1 class="rise">Hey, I'm <mark>Mike</mark>.</h1>
-      <p class="lead rise"><b>Mike Stolmeier.</b> I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. When I'm not doing one of those, I'm probably around a soccer field.</p>
-    </section>
+<main id="view"><noscript><div class="in"><p>Hey, I'm Mike Stolmeier. I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. This page needs JavaScript to show the rest.</p></div></noscript></main>
 
-    <section aria-labelledby="doing">
-      <p class="label" id="doing">What I'm up to</p>
-      <ol class="rows">
-        <li class="row">
-          <span class="n">01</span>
-          <h2>School</h2>
-          <p>Student at the University of Michigan. Ann Arbor is home base.</p>
-        </li>
-        <li class="row">
-          <span class="n">02</span>
-          <h2>EMS</h2>
-          <p>I work as an EMT in Ann Arbor.</p>
-        </li>
-        <li class="row">
-          <span class="n">03</span>
-          <h2>Research</h2>
-          <p>I'm part of a neuroscience lab doing ataxia research.</p>
-        </li>
-        <li class="row">
-          <span class="n">04</span>
-          <h2>Soccer</h2>
-          <p>I manage a club soccer team at Michigan.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="contact" id="contact" aria-labelledby="hi" hidden>
-      <p class="label" id="hi">Say hi</p>
-      <ul class="links" id="links"></ul>
-    </section>
-  </main>
-
-  <footer>
-    <span>&copy; <span id="year">2026</span> Mike Stolmeier</span>
+<footer class="foot">
+  <div class="in">
+    <span>&copy; <span id="yr">2026</span> Mike Stolmeier</span>
     <span>Ann Arbor, MI</span>
-  </footer>
-
-</div>
+  </div>
+</footer>
 
 <script>
-  // Fill in the links you want to show. Empty ones stay hidden.
+(function () {
+  // ---- Edit this part ------------------------------------------------------
+  // Contact links show on the About page. Leave href empty to hide one.
   // Example: { label: "Email", href: "mailto:you@example.com" }
   var LINKS = [
     { label: "Email",     href: "" },
@@ -269,32 +185,215 @@
     { label: "GitHub",    href: "" }
   ];
 
-  (function () {
-    var shown = LINKS.filter(function (l) { return l.href; });
-    if (shown.length) {
-      var ul = document.getElementById("links");
-      shown.forEach(function (l) {
-        var li = document.createElement("li");
-        var a = document.createElement("a");
-        a.textContent = l.label;
-        a.href = l.href;
-        if (l.href.indexOf("http") === 0) { a.target = "_blank"; a.rel = "noopener"; }
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      document.getElementById("contact").hidden = false;
+  var AREAS = {
+    front:    { label: "Front desk", c: "#b7791f" },
+    school:   { label: "School",     c: "#3b78c4" },
+    ems:      { label: "EMS",        c: "#c4453c" },
+    research: { label: "Research",   c: "#7b5cc4" },
+    soccer:   { label: "Soccer",     c: "#2f9a5d" },
+    saved:    { label: "Saved",      c: "#2b8a8a" }
+  };
+
+  // Each topic becomes a page at stolyio.github.io/#slug
+  var TOPICS = [
+    {
+      slug: "about", area: "front", title: "About",
+      blurb: "Who I am and what this site is.",
+      body: [
+        "Hey, I'm Mike Stolmeier. I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. When I'm not doing one of those, I'm probably around a soccer field.",
+        "This site is a small home for all of it. Each topic is a short page about one part of what I'm up to."
+      ],
+      facts: ["Based in Ann Arbor, Michigan", "Student at the University of Michigan", "EMT", "Neuroscience lab member", "Club soccer team manager"]
+    },
+    {
+      slug: "school", area: "school", title: "School at Michigan",
+      blurb: "Student at the University of Michigan.",
+      body: ["I'm a student at the University of Michigan. Ann Arbor is home base."],
+      facts: ["School: University of Michigan", "Location: Ann Arbor, Michigan"]
+    },
+    {
+      slug: "ems", area: "ems", title: "Working as an EMT",
+      blurb: "EMT in Ann Arbor.",
+      body: ["I work as an EMT in Ann Arbor."],
+      facts: ["Role: EMT", "Location: Ann Arbor, Michigan"]
+    },
+    {
+      slug: "research", area: "research", title: "Neuroscience research",
+      blurb: "Part of a neuroscience lab doing ataxia research.",
+      body: ["I'm part of a neuroscience lab doing ataxia research."],
+      facts: ["Field: Neuroscience", "Focus: Ataxia"]
+    },
+    {
+      slug: "soccer", area: "soccer", title: "Managing a club soccer team",
+      blurb: "Team manager for a club soccer team at Michigan.",
+      body: ["I manage a club soccer team at Michigan."],
+      facts: ["Role: Team manager", "Level: Club", "School: University of Michigan"]
+    },
+
+    // Saved links. Anything with an href opens that page instead of a topic page.
+    {
+      area: "saved", title: "Sketch Your Mind community",
+      blurb: "A visual thinking community. Where the sidebar and topic list layout here comes from.",
+      href: "https://community.sketch-your-mind.com/"
+    },
+    {
+      area: "saved", title: "Lesson 01: Welcome and Navigation Overview",
+      blurb: "A starter kit lesson from Sketch Your Mind. Where the lesson page idea comes from.",
+      href: "https://community.sketch-your-mind.com/t/lesson-01-welcome-and-navigation-overview/716"
+    },
+    {
+      area: "saved", title: "How I use Obsidian",
+      blurb: "Steph Ango on how he runs his vault. Where the clean reading pages here come from.",
+      href: "https://stephango.com/vault"
     }
+  ];
+  // ---------------------------------------------------------------------------
 
-    var timeEl = document.getElementById("time");
-    var fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Detroit", hour: "numeric", minute: "2-digit"
+  var ICONS = {
+    front:    '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"/>',
+    school:   '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',
+    ems:      '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    research: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.6 8.2l3.2 8M16.6 7.8l-3.6 8.4M8 7h8"/>',
+    soccer:   '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4L12 8z"/><path d="M12 3v5M20 10l-4.5.5M17.5 19l-3.3-4.5M6.5 19l3.3-4.5M4 10l4.5.5"/>',
+    saved:    '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
+  };
+  var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+
+  var view = document.getElementById("view");
+  var crumb = document.getElementById("crumb");
+  var sw = document.getElementById("theme");
+  var root = document.documentElement;
+  var state = { area: "all", q: "" };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-    function tick() { timeEl.textContent = fmt.format(new Date()); }
-    tick();
-    setInterval(tick, 20000);
+  }
+  function find(slug) {
+    for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].slug && TOPICS[i].slug === slug) return TOPICS[i];
+    return null;
+  }
+  function tile(area) {
+    return '<span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[area] + "</svg></span>";
+  }
 
-    document.getElementById("year").textContent = new Date().getFullYear();
-  })();
+  function sideHtml() {
+    var h = '<aside class="side"><a class="sn on" href="#">Topics</a>';
+    h += '<div class="grp">Front desk</div>';
+    h += '<a class="sn" href="#about" style="--c:' + AREAS.front.c + '"><i class="sq"></i>About</a>';
+    h += '<div class="grp">Areas</div>';
+    ["school", "ems", "research", "soccer"].forEach(function (k) {
+      var t = TOPICS.filter(function (x) { return x.area === k; })[0];
+      if (t) h += '<a class="sn" href="#' + t.slug + '" style="--c:' + AREAS[k].c + '"><i class="sq"></i>' + esc(AREAS[k].label) + "</a>";
+    });
+    h += '<div class="grp">Library</div>';
+    h += '<a class="sn" href="#saved" style="--c:' + AREAS.saved.c + '"><i class="sq"></i>Saved</a>';
+    return h + "</aside>";
+  }
+
+  function listHtml() {
+    var q = state.q.trim().toLowerCase();
+    var rows = TOPICS.filter(function (t) {
+      if (state.area !== "all" && t.area !== state.area) return false;
+      if (!q) return true;
+      return (t.title + " " + t.blurb + " " + AREAS[t.area].label).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!rows.length) return '<li class="empty">Nothing matches that.</li>';
+    return rows.map(function (t) {
+      var a = AREAS[t.area];
+      var ext = !!t.href;
+      var link = ext ? 'class="row ext" href="' + esc(t.href) + '" target="_blank" rel="noopener"' : 'class="row" href="#' + t.slug + '"';
+      return '<li><a ' + link + ' style="--c:' + a.c + '">' + tile(t.area) +
+        '<span class="txt"><span class="ttl">' + esc(t.title) + '</span><span class="bl">' + esc(t.blurb) + "</span></span>" +
+        '<span class="chip"><i></i>' + esc(a.label) + "</span></a></li>";
+    }).join("");
+  }
+
+  function tabsHtml() {
+    var keys = ["all", "school", "ems", "research", "soccer", "saved"];
+    return keys.map(function (k) {
+      var label = k === "all" ? "All" : AREAS[k].label;
+      return '<button type="button" data-k="' + k + '" class="' + (state.area === k ? "on" : "") + '">' + esc(label) + "</button>";
+    }).join("");
+  }
+
+  function renderHome() {
+    document.body.className = "home";
+    crumb.textContent = "Topics";
+    document.title = "stoly.io";
+    view.innerHTML =
+      '<div class="in grid">' + sideHtml() +
+      '<section><h1>Welcome to stoly.io</h1>' +
+      '<p class="lead">I\'m Mike. This is where I keep track of school, EMS, research, soccer, and anything else worth saving.</p>' +
+      '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
+      '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
+      '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
+
+    var q = document.getElementById("q");
+    q.value = state.q;
+    q.addEventListener("input", function () {
+      state.q = q.value;
+      document.getElementById("list").innerHTML = listHtml();
+    });
+    document.getElementById("tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      state.area = b.getAttribute("data-k");
+      document.getElementById("tabs").innerHTML = tabsHtml();
+      document.getElementById("list").innerHTML = listHtml();
+    });
+  }
+
+  function renderTopic(t) {
+    var a = AREAS[t.area];
+    var pages = TOPICS.filter(function (x) { return !x.href; });
+    var nx = pages[(pages.indexOf(t) + 1) % pages.length];
+    document.body.className = "topic";
+    crumb.textContent = t.slug === "about" ? "About" : a.label;
+    document.title = t.title + " | stoly.io";
+
+    var h = '<article class="in read"><h1>' + esc(t.title) + "</h1>";
+    h += '<p class="meta" style="--c:' + a.c + '"><span class="chip"><i></i>' + esc(a.label) + "</span></p>";
+    t.body.forEach(function (p) { h += "<p>" + esc(p) + "</p>"; });
+    h += "<h2>Quick facts</h2><ul>" + t.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+
+    if (t.slug === "about") {
+      var shown = LINKS.filter(function (l) { return l.href; });
+      if (shown.length) {
+        h += "<h2>Find me</h2><ul>" + shown.map(function (l) {
+          var ext = l.href.indexOf("http") === 0;
+          return '<li><a class="' + (ext ? "ext" : "") + '" href="' + esc(l.href) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(l.label) + "</a></li>";
+        }).join("") + "</ul>";
+      }
+    }
+    h += '<nav class="pager"><a href="#">&larr; All topics</a><a href="#' + nx.slug + '">Next: ' + esc(nx.title) + " &rarr;</a></nav></article>";
+    view.innerHTML = h;
+  }
+
+  function route() {
+    var slug = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
+    var t = find(slug);
+    if (slug === "saved") state.area = "saved";
+    else if (!slug) state.area = "all";
+    if (t) renderTopic(t); else renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    sw.setAttribute("aria-checked", t === "dark" ? "true" : "false");
+    try { localStorage.setItem("theme", t); } catch (e) {}
+  }
+  sw.setAttribute("aria-checked", root.getAttribute("data-theme") === "dark" ? "true" : "false");
+  sw.addEventListener("click", function () {
+    setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  document.getElementById("yr").textContent = new Date().getFullYear();
+  window.addEventListener("hashchange", route);
+  route();
+})();
 </script>
 </body>
 </html>
