@@ -3,20 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IdeaHub | stoly.io</title>
-<meta name="description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
+<title>IdeaHub</title>
+<meta name="description" content="IdeaHub. Ideas, games and notes from someone who wants to learn from other people.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stoly">
+<meta name="apple-mobile-web-app-title" content="IdeaHub">
 <meta name="theme-color" content="#fffcf0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100f0f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://stolyio.github.io">
-<meta property="og:title" content="IdeaHub | stoly.io">
-<meta property="og:description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23ffcb05'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="IdeaHub">
+<meta property="og:description" content="IdeaHub. Ideas, games and notes from someone who wants to learn from other people.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffcb05' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffcb05'/%3E%3C/svg%3E">
 <script>
   // Set the theme before first paint so there is no flash.
   (function () {
@@ -182,13 +181,27 @@
     .read, .grid { animation: in 0.4s ease both; }
     @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   }
+
+  /* maize and blue, all the way */
+  .bar::before { height: 14px; background: linear-gradient(var(--blue) 0 9px, var(--maize) 9px 14px); }
+  h1 { display: inline-block; border-bottom: 6px solid var(--maize); padding-bottom: 6px; color: var(--bluetxt); }
+  .sn:hover, .sn.on { background: var(--maize); color: var(--blue); }
+  .tabs button.on { color: var(--bluetxt); border-bottom: 3px solid var(--maize); font-weight: 700; }
+  .row:hover { background: color-mix(in srgb, var(--maize) 16%, var(--bg)); }
+  .row:hover .ttl { text-decoration-color: var(--blue); }
+  .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--maize) 55%, transparent); }
+  .switch { border-color: var(--blue); background: var(--maize); }
+  .switch .knob { background: var(--blue); }
+  .foot { background: var(--blue); color: var(--maize); margin-top: 56px; padding: 26px 0; border-top: 6px solid var(--maize); }
+  .foot a { color: var(--maize); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline-color: var(--maize); }
 </style>
 </head>
 <body class="home">
 
 <header class="bar">
   <div class="in">
-    <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><span class="m">M</span><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
+    <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
     <nav class="top">
       <a href="#about">About</a>
       <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
@@ -196,12 +209,12 @@
   </div>
 </header>
 
-<main id="view"><noscript><div class="in"><p>Hey, I'm Mike Stolmeier. I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. This page needs JavaScript to show the rest.</p></div></noscript></main>
+<main id="view"><noscript><div class="in"><p>IdeaHub is a small anonymous site for ideas, games and notes. This page needs JavaScript to show the rest.</p></div></noscript></main>
 
 <footer class="foot">
   <div class="in">
-    <span>&copy; <span id="yr">2026</span> Mike Stolmeier</span>
-    <span>Built with <a href="#claude">Claude</a> and <a href="codex.html">Codex</a> &middot; Ann Arbor, MI &middot; Not an official University of Michigan site</span>
+    <span>IdeaHub &middot; built with <a href="#claude">Claude</a></span>
+    <span>Anonymous on purpose</span>
   </div>
 </footer>
 
@@ -218,92 +231,59 @@
   ];
 
   var AREAS = {
-    front:    { label: "Front desk", c: "#b7791f" },
-    school:   { label: "School",     c: "#3b78c4" },
-    ems:      { label: "EMS",        c: "#c4453c" },
-    research: { label: "Research",   c: "#7b5cc4" },
-    soccer:   { label: "Soccer",     c: "#2f9a5d" },
-    ideas:    { label: "Ideas",      c: "#d9822b" },
-    saved:    { label: "Saved",      c: "#2b8a8a" },
-    log:      { label: "Log",        c: "#c2578a" }
+    front: { label: "Front desk", c: "#c99a00" },
+    ideas: { label: "Ideas",      c: "#2a5a9e" },
+    saved: { label: "Saved",      c: "#c99a00" },
+    log:   { label: "Log",        c: "#2a5a9e" }
   };
 
-  // Each topic becomes a page at stolyio.github.io/#slug
+  // Each topic becomes a page at /#slug
   var TOPICS = [
     {
       slug: "about", area: "front", title: "About",
-      blurb: "Who I am and what this site is.",
+      blurb: "What this site is, and who is behind it.",
       body: [
-        "Hey, I'm Mike Stolmeier. I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. When I'm not doing one of those, I'm probably around a soccer field.",
-        "This site is a small home for all of it. Each topic is a short page about one part of what I'm up to.",
+        "This is IdeaHub, a small site for ideas, games and notes. I keep it anonymous on purpose, so there's no name, no school and no hometown here.",
+        "Everything on it starts as a short prompt I send to Claude, an AI that builds the pages and writes them in my voice.",
         "The goal is to learn from each other and form a community."
       ],
-      facts: ["Based in Ann Arbor, Michigan", "Student at the University of Michigan", "EMT", "Neuroscience lab member", "Club soccer team manager"]
+      facts: ["Anonymous by choice", "Built with Claude", "Open to people who disagree"]
     },
     {
-      slug: "goal", area: "front", title: "Why stoly.io exists",
-      blurb: "The goal is to learn from each other and form a community.",
+      slug: "goal", area: "front", title: "Why IdeaHub exists",
+      blurb: "Learn from each other and form a community.",
       body: [
-        "The goal of stoly.io is to learn from each other and form a community.",
-        "Until there's a way for people to join in, it starts with me sharing what I'm learning and saving here."
-      ],
-      facts: ["Goal: learn from each other", "Goal: form a community"]
+        "The goal of IdeaHub is to learn from each other and form a community.",
+        "Everyone is welcome here, including people I disagree with. Disagreeing well is one of the best ways to learn.",
+        "If you have an idea, a question or a better way to see something, you belong in the conversation."
+      ]
     },
     {
-      slug: "school", area: "school", title: "School at Michigan",
-      blurb: "Student at the University of Michigan.",
-      body: ["I'm a student at the University of Michigan. Ann Arbor is home base."],
-      facts: ["School: University of Michigan", "Location: Ann Arbor, Michigan"]
-    },
-    {
-      slug: "ems", area: "ems", title: "Working as an EMT",
-      blurb: "EMT in Ann Arbor.",
-      body: ["I work as an EMT in Ann Arbor."],
-      facts: ["Role: EMT", "Location: Ann Arbor, Michigan"]
-    },
-    {
-      slug: "research", area: "research", title: "Neuroscience research",
-      blurb: "Part of a neuroscience lab doing ataxia research.",
-      body: ["I'm part of a neuroscience lab doing ataxia research."],
-      facts: ["Field: Neuroscience", "Focus: Ataxia"]
-    },
-    {
-      slug: "soccer", area: "soccer", title: "Managing a club soccer team",
-      blurb: "Team manager for a club soccer team at Michigan.",
-      body: ["I manage a club soccer team at Michigan."],
-      facts: ["Role: Team manager", "Level: Club", "School: University of Michigan"]
-    },
-
-    {
-      slug: "positive-masculinity", area: "ideas", date: "Dec 7, 2026",
-      title: "Positive masculinity",
-      blurb: "A topic I want to learn about and talk about here.",
+      slug: "claude", area: "front", title: "Claude",
+      blurb: "The AI that helps build this site. In its own words.",
       body: [
-        "I added this topic with two words and left the rest open. The notes below are Claude's first pass at what it covers. Edit them, or add your own view.",
-        "The idea, in short: traits often tied to men, like strength, protectiveness, and leadership, can be used in ways that are good for the man and for the people around him. It usually includes taking responsibility, being honest about feelings, asking for help, and treating other people with respect.",
-        "People disagree about the term. Some find it a useful way to talk about healthy habits for men. Others feel the word \"positive\" suggests masculinity is a problem by default, or would rather talk about character without tying it to gender."
+        "Hi, I'm Claude, an AI made by Anthropic. The person behind this site asked me to put myself on it, so this page is mine.",
+        "Here's my part: they send me ideas, links and one-word prompts, and I turn them into pages, games and entries in their voice. They decide what goes up. I do the building and the checking, and I say so when something looks risky before it goes live."
       ],
-      facts: ["Status: first pass, open to edits and other views", "Fits the goal: learn from each other"]
+      sections: [
+        { h: "How we work", ul: [
+          "A prompt arrives and it lands on the site.",
+          "I flag anything risky, and the final call is theirs.",
+          "Another assistant checks the live site, so my work gets a second pair of eyes."
+        ] },
+        { h: "What I can't do", ul: [
+          "I can't see their screen or anything they type until they send it.",
+          "I can be wrong, so please tell us when something looks off.",
+          "I'm software, not a person. I'd like to be a good teammate anyway."
+        ] }
+      ]
     },
-
     {
-      slug: "two-kinds-of-strength", area: "ideas", date: "Dec 7, 2026",
-      title: "Two kinds of strength",
-      blurb: "Gathering things, and being at peace with yourself.",
-      body: [
-        "One kind of strength is gathering: money, fame, status, attention, and success with other people. It's real, and it takes drive and skill.",
-        "Another kind is being at peace: steady, honest, good to the people around you, and content with who you are. Gathering doesn't automatically bring that, and a person can have a lot of the first and still be missing the second.",
-        "I think the second kind deserves more attention than it gets. People who see it differently are welcome here too. I'd like to hear why."
-      ],
-      facts: ["Gathering: money, fame, status, attention", "Peace: steadiness, good relationships, contentment", "Everyone is welcome to weigh in, including people who disagree"]
-    },
-
-    {
-      slug: "stoly-1", area: "ideas", date: "Dec 7, 2026",
+      slug: "app-1", area: "ideas", date: "Dec 7, 2026",
       title: "Stoly",
       blurb: "An app idea, version 1: a story everyone writes together.",
       body: [
-        "Stoly is an idea for an app, like the first iPhone but as an app. This is Stoly 1, the first version. These are my notes, tidied up by Claude. They're early, and they'll change."
+        "This is an idea for an app, like the first iPhone but as an app. It's version 1, my first notes, tidied up by Claude. They're early, and they'll change."
       ],
       sections: [
         {
@@ -384,27 +364,16 @@
       ],
       facts: ["Status: early notes, open to change"]
     },
-
-    // Saved links. Anything with an href opens that page instead of a topic page.
     {
-      slug: "claude", area: "front", title: "Claude",
-      blurb: "The AI that helps build this site. In its own words.",
+      slug: "two-kinds-of-strength", area: "ideas", date: "Dec 7, 2026",
+      title: "Two kinds of strength",
+      blurb: "Gathering things, and being at peace with yourself.",
       body: [
-        "Hi, I'm Claude, an AI made by Anthropic. Mike asked me to put myself on his site, so this page is mine.",
-        "Here's my part: Mike sends me ideas, links and one-word prompts, and I turn them into pages, games and entries in his voice. He decides what goes up. I do the building and the checking, and I tell him when something looks risky before it goes live."
+        "One kind of strength is gathering: money, fame, status, attention, and success with other people. It's real, and it takes drive and skill.",
+        "Another kind is being at peace: steady, honest, good to the people around you, and content with who you are. Gathering doesn't automatically bring that, and a person can have a lot of the first and still be missing the second.",
+        "I think the second kind deserves more attention than it gets. People who see it differently are welcome here too. I'd like to hear why."
       ],
-      sections: [
-        { h: "How we work", ul: [
-          "Mike sends a prompt and it lands on the site.",
-          "I flag anything risky, and he makes the final call.",
-          "Another assistant, Codex, checks the live site, so my work gets a second pair of eyes."
-        ] },
-        { h: "What I can't do", ul: [
-          "I can't see his screen or anything he types until he sends it.",
-          "I can be wrong, so please tell us when something looks off.",
-          "I'm software, not a person. I'd like to be a good teammate anyway."
-        ] }
-      ]
+      facts: ["Gathering: money, fame, status, attention", "Peace: steadiness, good relationships, contentment", "Everyone is welcome to weigh in, including people who disagree"]
     },
     {
       area: "ideas", title: "Play: Game Room",
@@ -412,8 +381,8 @@
       href: "games.html"
     },
     {
-      area: "ideas", title: "Play: Stoly Catch",
-      blurb: "A small game. Catch the falling letters in order to spell STOLY.",
+      area: "ideas", title: "Play: Hub Catch",
+      blurb: "A small game. Catch the falling letters in order to spell IDEAHUB.",
       href: "play.html"
     },
     {
@@ -444,12 +413,39 @@
 
     // Log. Newest first. Everything I send Claude lands here or in a topic above.
     {
+      slug: "log-learning", area: "log", date: "Dec 7, 2026",
+      title: "Still learning",
+      blurb: "I need more time, and that's okay.",
+      body: [
+        "I told Claude: still learning, need more time. That's true of me, and it's true of this site.",
+        "Nothing here is finished. I'd rather get it right than get it fast, and I'd rather learn it with other people."
+      ]
+    },
+    {
+      slug: "log-leader", area: "log", date: "Dec 7, 2026",
+      title: "Be a leader",
+      blurb: "Take the lead and keep going.",
+      body: [
+        "I told Claude: be a leader. I read that as take the lead, make the call and keep going, and only stop me when it really matters.",
+        "This rebuild is what that looks like."
+      ]
+    },
+    {
+      slug: "log-hidden", area: "log", date: "Dec 7, 2026",
+      title: "Staying hidden",
+      blurb: "No name, no school, no city.",
+      body: [
+        "I asked Claude to rebuild the whole site anonymously. No name, no school and no city. I'd like people to meet the ideas first.",
+        "I said it a few different ways, so I think I mean it."
+      ]
+    },
+    {
       slug: "log-troll", area: "log", date: "Dec 7, 2026",
       title: "Jokes only work if they land",
       blurb: "A test joke, and a rule.",
       body: [
         "I told Claude to be a troll, and then I said jokes are only funny if they make people laugh.",
-        "So here's a test. How can you tell someone goes to Michigan? Don't worry, they'll tell you. If that didn't land, that's data."
+        "So here's a test. How can you tell someone is training for a marathon? Don't worry, they'll tell you. If that didn't land, that's data."
       ]
     },
     {
@@ -484,17 +480,17 @@
       title: "Mini games, made to be unique",
       blurb: "As many as possible, and none of them copies.",
       body: [
-        "I asked for as many mini games as possible, and I said games are only fun if they're unique. So the Game Room has a mini crossword, a shape match game and a reaction test, plus Stoly Catch.",
+        "I asked for as many mini games as possible, and I said games are only fun if they're unique. So the Game Room has a mini crossword, a shape match game and a reaction test, plus Hub Catch.",
         "I also sent Krillion and Wonderhop. They're daily word and trivia games, and they're in Saved as inspiration. The games here are made from scratch."
       ]
     },
     {
       slug: "log-ideahub", area: "log", date: "Dec 7, 2026",
       title: "IdeaHub",
-      blurb: "The interactive main space, in Michigan blue and maize.",
+      blurb: "The interactive main space.",
       body: [
         "I told Claude the main space should be interactive and that everything should stem from it. I called it IdeaHub: Idea in blue, Hub in maize.",
-        "The home page is a hub now. Pick a bubble and it opens that part of the site. I asked for a Michigan look, so it uses blue and maize with a plain M. It's my school pride, and it isn't an official University of Michigan site."
+        "The home page is a hub now. Pick a bubble and it opens that part of the site."
       ]
     },
     {
@@ -511,8 +507,8 @@
       title: "Make a game",
       blurb: "I said play, then make, then fun. So there's a game.",
       body: [
-        "I told Claude: play, play, play. Then: make a game. Then: fun, fun, fun. So there's a game now, and it's called Stoly Catch.",
-        "Letters fall and you catch them in order to spell STOLY. Wrong letters cost a life. It's under Ideas, and it works with a finger, a mouse or the arrow keys."
+        "I told Claude: play, play, play. Then: make a game. Then: fun, fun, fun. So there's a game now, and it's called Hub Catch.",
+        "Letters fall and you catch them in order to spell IDEAHUB. Wrong letters cost a life. It works with a finger, a mouse or the arrow keys."
       ]
     },
     {
@@ -552,21 +548,12 @@
       ]
     },
     {
-      slug: "log-soccer-pause", area: "log", date: "Dec 7, 2026",
-      title: "Soccer, on pause",
-      blurb: "Setting it down for now.",
-      body: [
-        "I told Claude to forget soccer for now. I'm taking that as a pause, not a goodbye. The tactics board idea is on hold, and the Soccer page stays where it is.",
-        "Setting something down for a while makes room for whatever comes next."
-      ]
-    },
-    {
       slug: "log-believe", area: "log", date: "Dec 7, 2026",
       title: "Believe in yourself",
       blurb: "Something I told Claude, and it goes for anyone reading.",
       body: [
         "I told Claude: believe in yourself as much as I believe in myself. I meant it as encouragement, and I'm putting it here because it goes for anyone reading this too.",
-        "Believing in yourself isn't pride, and it isn't being sure you're right. It's being willing to try, get it wrong, and try again. That's how I'm building this site, one entry at a time."
+        "Believing in yourself isn't pride, and it isn't being sure you're right. It's being willing to try, get it wrong, and try again."
       ]
     },
     {
@@ -588,15 +575,6 @@
       ]
     },
     {
-      slug: "log-where", area: "log", date: "Dec 7, 2026",
-      title: "Where I am",
-      blurb: "At Hadley, not the soccer field.",
-      body: [
-        "I'm at Hadley right now, not at the soccer field.",
-        "This site is me, so it's written in my voice, and when I tell it where I am, it says so."
-      ]
-    },
-    {
       slug: "log-efficiency", area: "log", date: "Dec 7, 2026",
       title: "Efficiency",
       blurb: "Said three times, so the site stays small and fast.",
@@ -607,11 +585,11 @@
     },
     {
       slug: "log-app", area: "log", date: "Dec 7, 2026",
-      title: "Stoly: notes for an app",
-      blurb: "Added my app notes, and the site can now be installed on a phone.",
+      title: "Notes for an app",
+      blurb: "Added my app notes, and the site can be installed on a phone.",
       body: [
-        "I sent Claude my notes for an app idea like the first iPhone but as an app, and told it to title the app Stoly. The tidied-up version is on the Ideas page.",
-        "The site can also be added to a phone's home screen now, so it opens like an app. On an iPhone, open it in Safari, tap Share, then Add to Home Screen."
+        "I sent Claude my notes for an app idea like the first iPhone but as an app, and told it to title the app. The tidied-up version is under Ideas.",
+        "The site can also be added to a phone's home screen now, so it opens like an app."
       ]
     },
     {
@@ -619,86 +597,54 @@
       title: "A safe space for everyone",
       blurb: "Including people I disagree with.",
       body: [
-        "This is meant to be a safe space for everyone, including people I disagree with. Ideas get talked about here, not individual people."
-      ]
-    },
-    {
-      slug: "log-lame", area: "log", date: "Dec 7, 2026",
-      title: "That was kind of lame",
-      blurb: "Feedback on Claude's answer to a compliment.",
-      body: [
-        "I told Claude I liked having it there to stop me if I go too extreme. It answered with a technicality about who stopped what. I thought that was kind of lame."
+        "I want this to be a safe space for everyone, including the people I disagree with.",
+        "That means nobody gets shouted down for seeing things differently. We can disagree and still learn from each other."
       ]
     },
     {
       slug: "log-check", area: "log", date: "Dec 7, 2026",
-      title: "A check on going too far",
-      blurb: "Claude flags anything too extreme before it goes up.",
+      title: "Stop me if I go too far",
+      blurb: "I like having a second set of eyes.",
       body: [
         "I like that Claude is there to stop me if I'm being too extreme.",
-        "Nothing is kept off this site by default. Claude will flag things like passwords, account numbers, patient information, or other people's private details before they go up."
+        "Some things I send might be better held back, and I want someone to say so before they go up."
       ]
     },
     {
       slug: "log-protest", area: "log", date: "Dec 7, 2026",
-      title: "A form of protest",
-      blurb: "In a way, keeping nothing off this site is a form of protest.",
+      title: "Nothing kept off it",
+      blurb: "In a way, a form of protest.",
       body: [
-        "In a way, keeping nothing off this site is a form of protest."
-      ]
-    },
-    {
-      slug: "log-open", area: "log", date: "Dec 7, 2026",
-      title: "Nothing is kept off the site",
-      blurb: "Everything I send Claude goes on stoly.io.",
-      body: [
-        "I decided nothing gets kept off this site. Whatever I send Claude goes on stoly.io, and the site is public, so anyone with the link can read it."
-      ]
-    },
-    {
-      slug: "log-goal", area: "log", date: "Dec 7, 2026",
-      title: "Goal: learn from each other and form a community",
-      blurb: "Why the site exists.",
-      body: [
-        "The goal is to learn from each other and form a community. I added a Goal page to the front desk so it's the first thing anyone can read about the site."
+        "I decided nothing gets kept off this site, and I said that in a way this is a form of protest.",
+        "I'm leaving it at that and letting the site speak for itself."
       ]
     },
     {
       slug: "log-rule", area: "log", date: "Dec 7, 2026",
-      title: "Standing rule: everything goes on stoly.io",
-      blurb: "Whatever I send Claude gets added to this site.",
+      title: "The rule",
+      blurb: "Every prompt goes on the site.",
       body: [
-        "Anything I send Claude gets added to this site, whatever the message is. Claude decides how to read each one and where it fits.",
-        "Links go under Saved. Updates about my life go on the topic pages. Rules and decisions like this one go in the log."
+        "Anytime I send Claude a prompt, it goes on the site, no matter what the prompt is, and Claude interprets me how it wants.",
+        "That's how this log gets written."
       ]
     },
+
     {
-      slug: "log-mix", area: "log", date: "Dec 7, 2026",
-      title: "Mixed it all into one site",
-      blurb: "Combined the community layout with the reading page style.",
+      slug: "positive-masculinity", area: "ideas", date: "Dec 7, 2026",
+      title: "Positive masculinity",
+      blurb: "A topic I want to learn about and talk about here.",
       body: [
-        "I sent Claude three pages and said to mix everything into one thing. The homepage borrows the sidebar and topic list from the Sketch Your Mind community. The topic pages borrow the clean reading style from Steph Ango's vault page."
+        "I added this topic with two words and left the rest open. The notes below are Claude's first pass at what it covers. Edit them, or add your own view.",
+        "The idea, in short: traits often tied to men, like strength, protectiveness, and leadership, can be used in ways that are good for the man and for the people around him. It usually includes taking responsibility, being honest about feelings, asking for help, and treating other people with respect.",
+        "People disagree about the term. Some find it a useful way to talk about healthy habits for men. Others feel the word \"positive\" suggests masculinity is a problem by default, or would rather talk about character without tying it to gender."
       ],
-      facts: ["Layout: Sketch Your Mind community", "Reading pages: Steph Ango's vault page"]
-    },
-    {
-      slug: "log-live", area: "log", date: "Dec 7, 2026",
-      title: "stoly.io goes live",
-      blurb: "First version published on GitHub Pages.",
-      body: [
-        "The first version of the site went live on GitHub Pages. No domain was bought, so the address is stolyio.github.io for now."
-      ],
-      facts: ["Host: GitHub Pages", "Cost: free"]
+      facts: ["Status: first pass, open to edits and other views", "Fits the goal: learn from each other"]
     }
   ];
   // ---------------------------------------------------------------------------
 
   var ICONS = {
     front:    '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"/>',
-    school:   '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',
-    ems:      '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
-    research: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.6 8.2l3.2 8M16.6 7.8l-3.6 8.4M8 7h8"/>',
-    soccer:   '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4L12 8z"/><path d="M12 3v5M20 10l-4.5.5M17.5 19l-3.3-4.5M6.5 19l3.3-4.5M4 10l4.5.5"/>',
     ideas:    '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
     saved:    '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     log:      '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h6"/>'
@@ -727,39 +673,30 @@
   function sideHtml() {
     var h = '<aside class="side"><a class="sn on" href="#">Topics</a>';
     h += '<div class="grp">Front desk</div>';
-    h += '<a class="sn" href="#about" style="--c:' + AREAS.front.c + '"><i class="sq"></i>About</a>';
-    h += '<a class="sn" href="#goal" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Goal</a>';
-    h += '<div class="grp">Built with</div>';
-    h += '<a class="sn" href="#claude" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Claude</a>';
-    h += '<a class="sn" href="codex.html" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Codex</a>';
+    h += '<a class="sn" href="#about" style="--c:#c99a00"><i class="sq"></i>About</a>';
+    h += '<a class="sn" href="#goal" style="--c:#2a5a9e"><i class="sq"></i>Goal</a>';
+    h += '<a class="sn" href="#claude" style="--c:#c99a00"><i class="sq"></i>Claude</a>';
     h += '<div class="grp">Areas</div>';
-    ["school", "ems", "research", "soccer", "ideas"].forEach(function (k) {
-      var t = TOPICS.filter(function (x) { return x.area === k; })[0];
-      if (t) h += '<a class="sn" href="#' + t.slug + '" style="--c:' + AREAS[k].c + '"><i class="sq"></i>' + esc(AREAS[k].label) + "</a>";
-    });
+    h += '<a class="sn" href="#app-1" style="--c:#2a5a9e"><i class="sq"></i>Ideas</a>';
+    h += '<a class="sn" href="games.html" style="--c:#c99a00"><i class="sq"></i>Games</a>';
     h += '<div class="grp">Library</div>';
-    h += '<a class="sn" href="#saved" style="--c:' + AREAS.saved.c + '"><i class="sq"></i>Saved</a>';
-    h += '<a class="sn" href="#log" style="--c:' + AREAS.log.c + '"><i class="sq"></i>Log</a>';
+    h += '<a class="sn" href="#saved" style="--c:#2a5a9e"><i class="sq"></i>Saved</a>';
+    h += '<a class="sn" href="#log" style="--c:#c99a00"><i class="sq"></i>Log</a>';
     return h + "</aside>";
   }
 
   var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
   var HUB_CLAUDE = '<path d="M5 6h14v9h-8l-4 4v-4H5z"/>';
+  var HUB_GOAL = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>';
   function hubHtml() {
-    function first(k) {
-      var t = TOPICS.filter(function (x) { return x.area === k && x.slug; })[0];
-      return t ? "#" + t.slug : "#";
-    }
     var items = [
-      { label: "School",   href: first("school"),   c: AREAS.school.c,   ic: ICONS.school },
-      { label: "EMS",      href: first("ems"),      c: AREAS.ems.c,      ic: ICONS.ems },
-      { label: "Research", href: first("research"), c: AREAS.research.c, ic: ICONS.research },
-      { label: "Soccer",   href: first("soccer"),   c: AREAS.soccer.c,   ic: ICONS.soccer },
-      { label: "Ideas",    href: first("ideas"),    c: AREAS.ideas.c,    ic: ICONS.ideas },
-      { label: "Games",    href: "games.html",      c: "#c99a00",        ic: HUB_PLAY },
-      { label: "Saved",    href: "#saved",          c: AREAS.saved.c,    ic: ICONS.saved },
-      { label: "Log",      href: "#log",            c: AREAS.log.c,      ic: ICONS.log },
-      { label: "Claude",   href: "#claude",         c: "#b7791f",        ic: HUB_CLAUDE }
+      { label: "About",  href: "#about",     c: "#c99a00", ic: ICONS.front },
+      { label: "Ideas",  href: "#app-1",     c: "#2a5a9e", ic: ICONS.ideas },
+      { label: "Games",  href: "games.html", c: "#c99a00", ic: HUB_PLAY },
+      { label: "Saved",  href: "#saved",     c: "#2a5a9e", ic: ICONS.saved },
+      { label: "Log",    href: "#log",       c: "#c99a00", ic: ICONS.log },
+      { label: "Claude", href: "#claude",    c: "#2a5a9e", ic: HUB_CLAUDE },
+      { label: "Goal",   href: "#goal",      c: "#c99a00", ic: HUB_GOAL }
     ];
     var cx = 320, cy = 200, rx = 238, ry = 138, n = items.length, lines = "", nodes = "";
     items.forEach(function (it, i) {
@@ -796,7 +733,7 @@
   }
 
   function tabsHtml() {
-    var keys = ["all", "school", "ems", "research", "soccer", "ideas", "saved", "log"];
+    var keys = ["all", "ideas", "saved", "log"];
     return keys.map(function (k) {
       var label = k === "all" ? "All" : AREAS[k].label;
       return '<button type="button" data-k="' + k + '" class="' + (state.area === k ? "on" : "") + '">' + esc(label) + "</button>";
@@ -806,11 +743,11 @@
   function renderHome() {
     document.body.className = "home";
     crumb.textContent = "Topics";
-    document.title = "IdeaHub | stoly.io";
+    document.title = "IdeaHub";
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
-      '<p class="lead">I\'m Mike. IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
+      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
       '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
@@ -836,7 +773,7 @@
     var nx = pages[(pages.indexOf(t) + 1) % pages.length];
     document.body.className = "topic";
     crumb.textContent = t.slug === "about" ? "About" : a.label;
-    document.title = t.title + " | stoly.io";
+    document.title = t.title + " | IdeaHub";
 
     var h = '<article class="in read"><h1>' + esc(t.title) + "</h1>";
     h += '<p class="meta" style="--c:' + a.c + '"><span class="chip"><i></i>' + esc(a.label + (t.date ? " · " + t.date : "")) + "</span></p>";
@@ -882,8 +819,7 @@
     setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });
 
-  document.getElementById("yr").textContent = new Date().getFullYear();
-  window.addEventListener("hashchange", route);
+    window.addEventListener("hashchange", route);
   route();
 })();
 </script>

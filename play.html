@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stoly Catch</title>
-<meta name="description" content="A small game. Catch the falling letters in order to spell STOLY.">
+<title>Hub Catch</title>
+<meta name="description" content="A small game. Catch the falling letters in order to spell IDEAHUB.">
 <meta name="theme-color" content="#fffcf0">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -24,9 +24,9 @@
   main { width: 100%; max-width: 420px; }
   h1 { font-size: 1.4rem; margin: 4px 0 2px; }
   .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 12px; }
-  .word { display: flex; gap: 8px; margin: 0 0 10px; }
+  .word { display: flex; gap: 6px; margin: 0 0 10px; }
   .word span {
-    width: 36px; height: 40px; display: grid; place-items: center;
+    width: 32px; height: 38px; display: grid; place-items: center;
     border: 2px solid var(--rule); border-radius: 8px; font-weight: 700; font-size: 1.2rem;
     color: var(--faint, var(--muted));
   }
@@ -43,8 +43,8 @@
 </head>
 <body>
 <main>
-  <h1>Stoly Catch</h1>
-  <p class="sub">Catch the letters in order to spell STOLY.</p>
+  <h1>Hub Catch</h1>
+  <p class="sub">Catch the letters in order to spell IDEAHUB.</p>
   <div class="word" id="word" aria-label="Word progress"></div>
   <div class="hud">
     <span>Score <b id="score">0</b></span>
@@ -53,7 +53,7 @@
   </div>
   <canvas id="c" aria-label="Game board"></canvas>
   <p class="help">Move your finger, mouse or arrow keys. Catch the next letter. Wrong letters cost a life. Press space or tap to start.</p>
-  <a class="back" href="./">&larr; Back to stoly.io</a>
+  <a class="back" href="./">&larr; Back to IdeaHub</a>
 </main>
 <script>
 (function () {
@@ -62,7 +62,7 @@
   if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
   if (t) root.setAttribute("data-theme", t);
 
-  var WORD = "STOLY", W = 360, H = 540, PAD_Y = H - 44;
+  var WORD = "IDEAHUB", W = 360, H = 540, PAD_Y = H - 44;
   var cv = document.getElementById("c"), ctx = cv.getContext("2d");
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -70,7 +70,7 @@
   var elScore = document.getElementById("score"), elLives = document.getElementById("lives"),
       elBest = document.getElementById("best"), elWord = document.getElementById("word");
   var best = 0;
-  try { best = +localStorage.getItem("stolyCatchBest") || 0; } catch (e) {}
+  try { best = +localStorage.getItem("hubCatchBest") || 0; } catch (e) {}
   elBest.textContent = best;
 
   var tiles = [];
@@ -106,7 +106,7 @@
     s.over = true;
     if (s.score > best) {
       best = s.score; elBest.textContent = best;
-      try { localStorage.setItem("stolyCatchBest", String(best)); } catch (e) {}
+      try { localStorage.setItem("hubCatchBest", String(best)); } catch (e) {}
     }
   }
 
@@ -159,7 +159,7 @@
     else ctx.rect(s.x - s.w / 2, PAD_Y, s.w, 16);
     ctx.fill(); ctx.stroke();
     if (!s.started) {
-      text("Stoly Catch", W / 2, H / 2 - 20, 28, ink);
+      text("Hub Catch", W / 2, H / 2 - 20, 28, ink);
       text("Tap or press space to start", W / 2, H / 2 + 16, 16, css("--muted"));
     } else if (s.over) {
       text("Game over", W / 2, H / 2 - 28, 28, ink);
