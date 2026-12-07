@@ -148,7 +148,7 @@
   #toast button { background: var(--bg); color: var(--ink); border-color: var(--bg); padding: 2px 10px; }
   #ghost { position: absolute; left: 12px; bottom: 54px; z-index: 3; max-width: 230px; font-weight: 700; font-size: 0.9rem; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; background: var(--bg); display: none; }
   .msym { width: 26px; height: 26px; vertical-align: -6px; margin-right: 7px; display: inline-block; }
-</style>
+.exchange{border-block:1px solid var(--rule);margin:1em 0;padding:.7em 0}.exchange summary{cursor:pointer;font-weight:700}.exchange p{margin:.6em 0}</style>
 </head>
 <body>
 <header class="bar">
@@ -231,6 +231,56 @@
 (function () {
   "use strict";
   var D = window.STOLY, REPO = "stolyio/stolyio.github.io";
+  // The Department of Impossible Exchanges: each object lends a rule to another.
+  const stoneWorks = [
+    ["space","Space","The door has arrived. The room is still in transit.","Move something without moving its surroundings.","#4998ed",4,0.78],
+    ["time","Time","The deadline has requested an extension from itself.","Let an effect arrive before its cause.","#55bb89",6,0.62],
+    ["reality","Reality","The wall insists it is a window. The view is excellent.","Treat one metaphor as literally true.","#ed636b",3,0.98],
+    ["power","Power","Powers the entire gallery, except the outlet beside it.","Give the smallest thing authority over the largest.","#ae88e9",5,0.95],
+    ["mind","Mind","Remembers everyone's name except its own.","Let an object misunderstand what it was made for.","#f3c74b",8,0.96],
+    ["soul","Soul","The admission ticket would like to know who admitted you.","Give an overlooked object a wish of its own.","#ec9857",7,0.72]
+  ];
+  const facultyWorks = [
+    ["margin","Professor Margin","Teaches the blank part of the page. Office hours start one inch to the left.","What happens outside the frame?"],
+    ["almost","Professor Almost","Has nearly proved the existence of Thursday. The department has postponed Wednesday.","What stays interesting if it never quite finishes?"],
+    ["elsewhere","Professor Elsewhere","Takes attendance in the room next door. Everyone here has perfect absence.","Who is missing from the scene?"]
+  ];
+  D.tribes.push({id:"infinity-gallery",label:"Infinity Stones",note:"Six stones on loan from infinity. The late fee is becoming a problem."},
+    {id:"impossible-faculty",label:"Professors",note:"The Department of Impossible Exchanges. Three fictional professors, all tenured in unfinished business."});
+  stoneWorks.forEach(function(s,i){
+    D.nodes.push({id:"stone-"+s[0],name:s[1]+" Stone",tribe:"infinity-gallery",kind:"stone",blurb:s[2],gives:s[3],gets:"A borrowed rule from another exhibit",tags:["concept","story"]});
+    D.links.push({a:"stone-"+s[0],b:"stone-"+stoneWorks[(i+1)%6][0],t:"tie",label:"Pass the rule clockwise"});
+  });
+  facultyWorks.forEach(function(p,i){
+    D.nodes.push({id:"faculty-"+p[0],name:p[1],tribe:"impossible-faculty",kind:"fictional professor",blurb:p[2],gives:p[3],gets:"A counterexample from a visitor",tags:["teacher","humor"]});
+    D.links.push({a:"faculty-"+p[0],b:"stone-"+["reality","time","space"][i],t:"tie",label:"An extremely questionable research partnership"});
+  });
+  const galleryMarks={
+    "infinity-gallery":["◇","2 5"],"impossible-faculty":["✎","15 4 2 4"],"seven-sins":["♢","8 3 2 3"],
+    "mbti-types":["⊞","4 4"],"ennea-types":["◎","1 3"],"disc-styles":["◒","12 4"],
+    "classic-temperaments":["≈","6 3 2 3"],"concepts":["∴","2 6"]
+  };
+  function cutStone(s,r){
+    const count=s[5], width=s[6], outer=[], inner=[];
+    for(let i=0;i<count;i++){
+      const a=2*Math.PI*i/count-Math.PI/2;
+      outer.push([Math.cos(a)*r*width,Math.sin(a)*r]);
+      inner.push([Math.cos(a)*r*width*.47-r*.09,Math.sin(a)*r*.49-r*.12]);
+    }
+    const points=arr=>arr.map(p=>p.map(f1).join(",")).join(" ");
+    let html='<polygon points="'+points(outer)+'" fill="'+s[4]+'" stroke="var(--ink)" stroke-width="1.6"/>';
+    outer.forEach(function(p,i){const j=(i+1)%count;html+='<polygon points="'+points([p,outer[j],inner[j],inner[i]])+'" fill="'+(i%2?'#fff':'#00274c')+'" fill-opacity="'+(.12+.09*(i%3))+'" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".6"/>';});
+    return html+'<polygon points="'+points(inner)+'" fill="#fff" fill-opacity=".19"/>';
+  }
+  function exchangePanel(id,name){
+    const stone=stoneWorks.find(s=>"stone-"+s[0]===id);
+    const rule=stone?stone[3]:"Borrow a rule from this exhibit and give it to something that has no business using it.";
+    const prompt="Exhibit: "+name+"\nBorrowed rule: "+rule+"\n\nIt belongs to:\nI gave it to:\nHere is what went wrong:\n\nFor the next visitor:";
+    const topic="Art exchange: "+name;
+    const thread="https://github.com/"+REPO+"/issues?q="+encodeURIComponent('is:issue in:title "'+topic+'"');
+    return '<details class="exchange"><summary>Borrow a rule</summary><p>'+esc(rule)+'</p><p>Pick a second character. Where does the borrowed rule break? Leave the next visitor one loose end.</p><a href="'+esc(issueURL(topic,prompt))+'">Propose an exchange</a> · <a href="'+esc(thread)+'">Read or remix exchanges</a><p class="fine">Public GitHub threads. Anyone can read; posting requires an account.</p></details>';
+  }
+
 
   // ---------- places: continents, countries, states and provinces come from stoly-places.js ----------
   // Each row becomes a space that lives on its parent's half, and its capital becomes a place on its own half.
@@ -381,6 +431,11 @@
     return { back: back, front: front };
   }
   function charSVG(n, r) {
+    const gem=stoneWorks.find(s=>"stone-"+s[0]===n.id); if(gem)return cutStone(gem,r);
+    const illustration=originalCharacter(n,r); if(n.tribe!=="impossible-faculty")return illustration;
+    return illustration+'<g transform="scale('+f1(r/20)+')"><path d="M-18 -18L0 -26L18 -18L0 -10Z M-10 -14V-8Q0 -2 10 -8V-14" fill="#00274c" stroke="#ffcb05" stroke-width="1.5"/><path d="M17 -17V-6" stroke="#ffcb05" stroke-width="2"/></g>';
+  }
+  function originalCharacter(n,r) {
     var look = n.look || {}, R = rng(look.shape != null ? "L" + look.shape : n.id);
     var lobes = 7 + Math.floor(R() * 4), body = smooth(blobPts(r, lobes, R, n.kind === "note" ? 0.04 : 0.06));
     var e1 = Math.floor(R() * 5), e2 = Math.floor(R() * 4), m1 = Math.floor(R() * MOUTHS), sp1 = Math.floor(R() * 3), R2 = R;
@@ -595,7 +650,7 @@
       var rr = rng("reg" + t.id), pts = [], K = 14;
       for (var i = 0; i < K; i++) { var a = i / K * Math.PI * 2; pts.push([cx + Math.cos(a) * R0 * (0.94 + rr() * 0.12), cy + Math.sin(a) * R0 * (0.94 + rr() * 0.12)]); }
       var path = mk("path", { "class": "reg" }); path.setAttribute("d", smoothAbs(pts)); gReg.appendChild(path);
-      var top = 1e9; mem.forEach(function (n) { top = Math.min(top, n.y - n.r); }); var tx = mk("text", { "class": united ? "rl" : "rl rlc", x: f1(cx), y: f1(top - 18), "data-t": t.id, tabindex: united ? "-1" : "0", role: united ? "presentation" : "button", "aria-label": "Tribe: " + t.label, style: united ? "" : "pointer-events:all;cursor:pointer" }); tx.textContent = t.label; gReg.appendChild(tx);
+      var top = 1e9; mem.forEach(function (n) { top = Math.min(top, n.y - n.r); }); var tx = mk("text", { "class": united ? "rl" : "rl rlc", x: f1(cx), y: f1(top - 18), "data-t": t.id, tabindex: united ? "-1" : "0", role: united ? "presentation" : "button", "aria-label": "Tribe: " + t.label, style: united ? "" : "pointer-events:all;cursor:pointer" }); var mark=galleryMarks[t.id]; if(mark)path.style.strokeDasharray=mark[1]; tx.textContent=(mark?mark[0]+"  ":"")+t.label; gReg.appendChild(tx);
       if (t.side !== 0) { var rt = mk("path", { "class": "rt" }); var bx = cx * 0.45, by = cy * 0.45 + (hash(t.id) % 60 - 30); rt.setAttribute("d", "M0 0Q" + f1(bx) + " " + f1(by) + " " + f1(cx - cx / Math.hypot(cx, cy) * R0 * .9) + " " + f1(cy - cy / Math.hypot(cx, cy) * R0 * .9)); gRt.appendChild(rt); }
     });
   }
@@ -716,6 +771,7 @@
     var tr = tribesUsed.filter(function (t) { return t.id === n.tribe; })[0];
     var h = '<h2>' + esc(dn(n)) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
     if (n.blurb) h += "<p>" + esc(n.blurb) + "</p>";
+    h += exchangePanel(n.id,dn(n));
     if (n.gives || n.gets) h += '<div class="gg"><div><h3>Gives</h3><p>' + esc(n.gives || "") + '</p></div><div><h3>Gets</h3><p>' + esc(n.gets || "") + "</p></div></div>";
     var conn = links.filter(function (L) { return L.a === n || L.b === n; });
     if (conn.length) {
@@ -752,6 +808,7 @@
     var top = Object.keys(cross).sort(function (a, b) { return cross[b] - cross[a]; }).slice(0, 3).map(function (k) { var tt = tribesUsed.filter(function (x) { return x.id === k; })[0]; return tt ? tt.label : null; }).filter(Boolean);
     var h = "<h2>" + esc(t.label) + '</h2><p class="meta">' + esc(tribeSide(t)) + " · " + mem.length + (mem.length === 1 ? " character" : " characters") + "</p>";
     if (t.note) h += "<p>" + esc(t.note) + "</p>";
+    h += exchangePanel(t.id,t.label);
     if (top.length) h += '<p class="fine">Most connected to: ' + esc(top.join(", ")) + ".</p>";
     h += '<h3>Members</h3><div class="chips">' + mem.slice().sort(function (a, b) { return dn(a).localeCompare(dn(b)); }).map(function (n) { return '<button class="ghost" data-go="' + esc(n.id) + '">' + esc(dn(n)) + "</button>"; }).join("") + "</div>";
     h += '<p class="fine">Every tribe gives something and gets something. Half and half.</p><div class="acts"><button class="ghost" data-act="all">All tribes</button><button data-act="u">Unite</button></div>';
