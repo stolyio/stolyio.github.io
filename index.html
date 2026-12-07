@@ -252,6 +252,7 @@
   .list li.gone { opacity: 1; text-decoration: line-through; }
   .foot { background: var(--ink); color: var(--bg); border-top: 0; }
   .foot a { color: var(--bg); }
+.mi-invite{border-inline-start:4px solid #ffcb05;background:var(--soft);padding:16px 20px;margin:20px 0 28px}.mi-invite h2{margin:0 0 6px}.mi-invite p{margin:0 0 12px}.mi-invite div{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.mi-invite .mi-share{background:#00274c;color:#ffcb05;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:600}.mi-invite small{display:block;margin-top:8px;color:var(--muted);font-size:.84rem}
 </style>
 </head>
 <body class="home">
@@ -1216,7 +1217,8 @@
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to IdeaHub</h1>' +
-      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
+      '<p class="lead">IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' +
+      "<aside class=\"mi-invite\" aria-labelledby=\"mi-title\"><h2 id=\"mi-title\">Michigan, what would you build?</h2><p>Got a game you wish existed, a question your group chat is split on, or a half-built idea someone else could help finish? Bring it here. A couple of sentences is enough.</p><div><a class=\"mi-share\" href=\"https://github.com/stolyio/stolyio.github.io/issues/new?title=Idea%3A%20&body=My%20idea%20or%20question%3A%0A%0AWhere%20I%20could%20use%20another%20perspective%3A%0A\">Share an idea</a><a href=\"https://github.com/stolyio/stolyio.github.io/issues?q=is%3Aissue%20%22Idea%3A%22%20in%3Atitle\">Browse community ideas</a></div><small>Anyone can read. Posting or replying takes a GitHub account and is public.</small></aside>" + hubHtml() +
       (manage ? '<div class="mng" id="mng"><b>Manage mode.</b> Delete hides an entry on this device right away. To remove it for everyone, tap Copy list and send me the list.<br><button type="button" id="cp">Copy list</button><button type="button" id="rs">Restore all</button> <span id="cpm"></span></div>' : "") +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
