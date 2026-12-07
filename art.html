@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art | IdeaHub</title>
+<meta name="description" content="Draw in two colors and see what everyone else drew. Half of the wall is yours and half is everyone's.">
+<meta name="theme-color" content="#ffcb05">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Cpath d='M8 24V9l8 9 8-9v15' fill='none' stroke='%23ffcb05' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var t = "";
+    try { t = localStorage.getItem("theme") || ""; } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+  /* strictly maize and blue */
+  :root { --bg: #ffcb05; --ink: #00274c; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  [data-theme="dark"] { --bg: #00274c; --ink: #ffcb05; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  a { color: var(--ink); }
+  .chrome { max-width: 1100px; margin: 0 auto; padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .chrome a.brand { font-weight: 800; text-decoration: none; font-size: 20px; }
+  .chrome a.brand b { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 1px 8px; margin-left: 4px; }
+  .chrome nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .chrome nav a { font-weight: 700; }
+  button, .btn { font: inherit; font-weight: 700; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, button:focus-visible, .btn:hover, .btn:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+  button.go { background: var(--ink); color: var(--bg); }
+  button.go:hover, button.go:focus-visible { background: var(--bg); color: var(--ink); }
+  button:disabled { cursor: not-allowed; border-style: dashed; }
+  button.mini, a.mini { font-size: 14px; padding: 3px 11px; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 90px; }
+  h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.02; letter-spacing: -.03em; margin: 26px 0 12px; }
+  h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h3 { font-size: 17px; margin: 0; line-height: 1.25; overflow-wrap: anywhere; }
+  p { margin: 0 0 12px; max-width: 660px; }
+  .lead { font-size: 19px; }
+  .small { font-size: 14px; }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 10px 0 4px; }
+  input[type=text], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 12px; padding: 9px 12px; }
+  textarea { resize: vertical; min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  ::placeholder { color: var(--ink); font-style: italic; }
+  .meter { display: flex; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; margin: 18px 0 6px; font-weight: 800; }
+  .meter div { flex: 1; padding: 8px 18px; }
+  .meter .y { background: var(--ink); color: var(--bg); }
+  .meter .e { text-align: right; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; align-items: start; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+  .half { border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px 22px; min-width: 0; }
+  .half.you { background: var(--ink); color: var(--bg); }
+  .half.you :focus-visible { outline-color: var(--bg); }
+  .half.you input, .half.you textarea { background: var(--ink); color: var(--bg); border-color: var(--bg); }
+  .half.you ::placeholder { color: var(--bg); }
+  .half.you button, .half.you .btn { background: var(--ink); color: var(--bg); border-color: var(--bg); }
+  .half.you button:hover, .half.you button:focus-visible, .half.you .btn:hover, .half.you .btn:focus-visible { background: var(--bg); color: var(--ink); }
+  .half.you button[aria-pressed="true"] { background: var(--bg); color: var(--ink); }
+  .half.you a { color: var(--bg); }
+  .prompt { border: 2px dashed currentColor; border-radius: 14px; padding: 10px 14px; margin: 12px 0; }
+  .prompt b { display: block; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+  .prompt p { margin: 2px 0 8px; font-size: 18px; font-weight: 700; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .tools .grp { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .tools .grp > span { font-size: 13px; font-weight: 800; }
+  canvas#pad { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border: 3px solid var(--bg); border-radius: 12px; touch-action: none; cursor: crosshair; background: #ffcb05; }
+  ul.cards { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  ul.cards li { border: 2px solid currentColor; border-radius: 16px; padding: 8px 8px 10px; min-width: 0; }
+  ul.cards svg { display: block; width: 100%; height: auto; border: 2px solid currentColor; border-radius: 10px; margin-bottom: 6px; }
+  ul.cards .src { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; margin: 2px 0 6px; }
+  ul.cards .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #status { min-height: 1.5em; font-weight: 700; margin: 12px 0 0; max-width: none; }
+  details { margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 700; }
+  section.more { margin-top: 44px; }
+  section.more ul, section.more ol { padding-left: 20px; max-width: 660px; }
+  section.more li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header class="chrome">
+  <a class="brand" href="index.html">Idea<b>Hub</b></a>
+  <nav aria-label="Site">
+    <a href="index.html">Home</a>
+    <a href="board.html">Board</a>
+    <a href="stoly.html">Map</a>
+    <button type="button" id="theme" aria-pressed="false">Dark mode</button>
+  </nav>
+</header>
+
+<main>
+  <h1>Art</h1>
+  <p class="lead">Look at it, make it, and share it. Draw something in two colors, then see what everyone else drew. Nobody needs to be good at this.</p>
+
+  <div class="meter" id="meter" role="img" aria-label="Half of the wall is yours and half is everyone else's"><div class="y">My half: <span id="nMine">0</span></div><div class="e">Everyone's half: <span id="nAll">0</span></div></div>
+  <p class="small">My half is what you saved here. Everyone's half is the wall.</p>
+
+  <div class="cols">
+    <section class="half you" aria-labelledby="h-mine">
+      <h2 id="h-mine">Your half</h2>
+      <div class="prompt">
+        <b>Today's prompt</b>
+        <p id="prompt"></p>
+        <button type="button" class="mini" id="nextPrompt">Another prompt</button>
+      </div>
+
+      <div class="tools" role="group" aria-label="Drawing tools">
+        <span class="grp"><span>Paper</span>
+          <button type="button" class="mini" id="paperM" aria-pressed="true">Maize</button>
+          <button type="button" class="mini" id="paperB" aria-pressed="false">Blue</button>
+        </span>
+        <span class="grp"><span>Brush</span>
+          <button type="button" class="mini" data-size="3" aria-pressed="false">Thin</button>
+          <button type="button" class="mini" data-size="8" aria-pressed="true">Medium</button>
+          <button type="button" class="mini" data-size="18" aria-pressed="false">Thick</button>
+        </span>
+        <span class="grp">
+          <button type="button" class="mini" id="erase" aria-pressed="false">Eraser</button>
+          <button type="button" class="mini" id="undo">Undo</button>
+          <button type="button" class="mini" id="clear">Clear</button>
+        </span>
+      </div>
+
+      <canvas id="pad" width="1600" height="1200" role="img" aria-label="Drawing pad. Draw with a mouse, a finger or a pen."></canvas>
+      <p class="small" id="padNote">Draw with a mouse, a finger or a pen.</p>
+
+      <label for="ttl">Name your piece (optional)</label>
+      <input type="text" id="ttl" maxlength="70" autocomplete="off" placeholder="What did you draw?">
+      <p class="tools" style="margin-top:12px">
+        <button type="button" id="save">Save to my half</button>
+        <button type="button" id="share">Share with everyone</button>
+        <button type="button" id="png">Download PNG</button>
+        <button type="button" id="svg">Download SVG</button>
+      </p>
+      <details id="codeBox">
+        <summary>Drawing code</summary>
+        <p class="small">This is your drawing as text. When a drawing is too big to fit in a link, paste this into the GitHub post.</p>
+        <textarea id="code" rows="4" readonly aria-label="Drawing code"></textarea>
+      </details>
+      <h3 style="margin-top:18px">Saved on this device</h3>
+      <p class="small" id="mineNote">Nothing saved yet.</p>
+      <ul class="cards" id="mine" aria-label="Your saved drawings"></ul>
+    </section>
+
+    <section class="half" aria-labelledby="h-all">
+      <h2 id="h-all">Everyone's half</h2>
+      <p class="small" id="wallNote">Looking for drawings from everyone...</p>
+      <p><button type="button" id="refresh" class="mini">Look again</button> <button type="button" id="shareLink" class="mini">How to add yours</button></p>
+      <ul class="cards" id="wall" aria-label="Drawings from everyone else"></ul>
+      <p><button type="button" id="more" class="mini" hidden></button></p>
+    </section>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section class="more" aria-labelledby="h-try">
+    <h2 id="h-try">Try this</h2>
+    <p>Small exercises for when you are stuck. They are simple on purpose.</p>
+    <ol>
+      <li>Draw something without looking at the pad. It will look strange. That is fine, and it trains your hand.</li>
+      <li>Draw the space around an object instead of the object.</li>
+      <li>Fill the pad with one line that never lifts.</li>
+      <li>With two colors you have to decide where the light goes. Try shading with only those two.</li>
+      <li>Draw something on your desk, then draw it again from memory.</li>
+      <li>Make twenty tiny drawings of one idea, a few seconds each.</li>
+      <li>Copy a drawing you like, then change one thing about it.</li>
+      <li>Draw with your other hand.</li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="h-site">
+    <h2 id="h-site">Art on this site</h2>
+    <ul>
+      <li><a href="stoly.html">The Garden of Eden</a> on the map has a hand-drawn garden modeled on the Nichols Arboretum in Ann Arbor. Choose Garden of Eden in the toolbar.</li>
+      <li><a href="stoly.html">Make a character</a> on the map and make your own character.</li>
+      <li><a href="storyboard.html">Storyboard</a> shows in six small pictures how a story grows one line at a time.</li>
+      <li><a href="music.html">Music</a> has a draw-a-song canvas.</li>
+      <li>The Painters tribe on <a href="stoly.html">the map</a> has real painters, from Leonardo to Hilma af Klint, and one I made up.</li>
+    </ul>
+  </section>
+
+  <section class="more" aria-labelledby="h-near">
+    <h2 id="h-near">Art near Ann Arbor</h2>
+    <ul>
+      <li><a href="https://umma.umich.edu/visit" rel="noopener">The University of Michigan Museum of Art</a>, at 525 South State Street. Admission is always free.</li>
+      <li><a href="https://www.annarbor.org/events/ann-arbor-art-fair" rel="noopener">The Ann Arbor Art Fair</a> fills downtown every July.</li>
+      <li><a href="https://dia.org/riveracourt" rel="noopener">The Detroit Institute of Arts</a> has Diego Rivera's Detroit Industry Murals, painted in 1932 and 1933.</li>
+    </ul>
+  </section>
+
+  <section class="more" aria-labelledby="h-how">
+    <h2 id="h-how">How it works</h2>
+    <ul>
+      <li>The pad only has two colors. Pick maize paper or blue paper and the ink is the other one.</li>
+      <li>Your half is what you save. It stays in this browser on this device. Nothing is uploaded unless you choose to share.</li>
+      <li>Everyone's half is the wall. It shows the drawings people shared as public posts on GitHub titled "Art:". Until more people share, starter art from the site fills the gap, and each one says it is a starter.</li>
+      <li>Share with everyone opens a public post on GitHub, so it needs a GitHub account and anyone can read it. The wall turns the drawing code in the post into a picture and ignores everything else. If a post should come down, closing it removes it from the wall.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var REPO = "stolyio/stolyio.github.io", W = 800, H = 600, MAXMINE = 12, MAXPTS = 6000, MAXSTROKES = 400;
+  var MAIZE = "#ffcb05", BLUE = "#00274c";
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function status(t) { $("#status").textContent = t || ""; }
+
+  // ---------- the drawing model: { paper: "m" | "b", strokes: [{ c: "i" | "p", w, pts: [[x, y], ...] }] } ----------
+  function paperHex(d) { return d.paper === "b" ? BLUE : MAIZE; }
+  function inkHex(d) { return d.paper === "b" ? MAIZE : BLUE; }
+  function strokeHex(d, s) { return s.c === "p" ? paperHex(d) : inkHex(d); }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function pathD(pts) {
+    if (!pts.length) return "";
+    var a = pts[0], d = "M" + r1(a[0]) + " " + r1(a[1]);
+    if (pts.length === 1) return d + "L" + r1(a[0] + 0.01) + " " + r1(a[1]);
+    var i, p, q;
+    d += "L" + r1((a[0] + pts[1][0]) / 2) + " " + r1((a[1] + pts[1][1]) / 2);
+    for (i = 1; i < pts.length - 1; i++) {
+      p = pts[i]; q = pts[i + 1];
+      d += "Q" + r1(p[0]) + " " + r1(p[1]) + " " + r1((p[0] + q[0]) / 2) + " " + r1((p[1] + q[1]) / 2);
+    }
+    q = pts[pts.length - 1];
+    return d + "L" + r1(q[0]) + " " + r1(q[1]);
+  }
+  var NS = "http://www.w3.org/2000/svg";
+  function svgOf(d) {
+    var svg = document.createElementNS(NS, "svg"), rect = document.createElementNS(NS, "rect");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("xmlns", NS);
+    rect.setAttribute("width", W); rect.setAttribute("height", H); rect.setAttribute("fill", paperHex(d));
+    svg.appendChild(rect);
+    d.strokes.forEach(function (s) {
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", pathD(s.pts)); p.setAttribute("fill", "none"); p.setAttribute("stroke", strokeHex(d, s));
+      p.setAttribute("stroke-width", s.w); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function thumb(d, label) {
+    var svg = svgOf(d); svg.removeAttribute("xmlns");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label || "A drawing");
+    return svg;
+  }
+
+  // ---------- compact text code, safe to share: only letters, digits, | and ~ ----------
+  function b36(n, len) { var s = Math.round(n).toString(36); while (s.length < len) s = "0" + s; return s.slice(-len); }
+  function encode(d) {
+    return "ihart1|" + d.paper + "|" + d.strokes.map(function (s) {
+      return s.c + b36(clamp(s.w, 1, 40), 2) + s.pts.map(function (p) { return b36(clamp(p[0], 0, W), 2) + b36(clamp(p[1], 0, H), 2); }).join("");
+    }).join("~");
+  }
+  function decode(code) {
+    var m = /^ihart1\|([mb])\|([0-9a-z~]*)$/.exec(String(code || "").trim());
+    if (!m) return null;
+    var parts = m[2] ? m[2].split("~") : [], out = { paper: m[1], strokes: [] }, total = 0, i, j, mm, pts;
+    if (parts.length > MAXSTROKES) return null;
+    for (i = 0; i < parts.length; i++) {
+      mm = /^([ip])([0-9a-z]{2})((?:[0-9a-z]{4})*)$/.exec(parts[i]);
+      if (!mm) return null;
+      pts = [];
+      for (j = 0; j < mm[3].length; j += 4) pts.push([clamp(parseInt(mm[3].substr(j, 2), 36), 0, W), clamp(parseInt(mm[3].substr(j + 2, 2), 36), 0, H)]);
+      total += pts.length;
+      if (!pts.length || total > MAXPTS) return null;
+      out.strokes.push({ c: mm[1], w: clamp(parseInt(mm[2], 36), 1, 40), pts: pts });
+    }
+    return out;
+  }
+  function thin(pts) {
+    var out = [], i, l;
+    for (i = 0; i < pts.length; i++) {
+      l = out[out.length - 1];
+      if (!l || Math.hypot(pts[i][0] - l[0], pts[i][1] - l[1]) >= 2.2 || i === pts.length - 1) out.push([Math.round(pts[i][0]), Math.round(pts[i][1])]);
+    }
+    return out;
+  }
+  function packed(d) { return { paper: d.paper, strokes: d.strokes.map(function (s) { return { c: s.c, w: s.w, pts: thin(s.pts) }; }) }; }
+
+  // ---------- the pad ----------
+  var cv = $("#pad"), ctx = cv.getContext("2d");
+  var pad = { paper: "m", strokes: [] }, size = 8, erase = false, drawing = false, cur = null, cleared = null, baseline = "";
+  function pointCount() { return pad.strokes.reduce(function (n, s) { return n + s.pts.length; }, 0); }
+  function paint(d, c) {
+    c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    c.fillStyle = paperHex(d); c.fillRect(0, 0, W, H);
+    c.lineCap = "round"; c.lineJoin = "round";
+    d.strokes.forEach(function (s) {
+      var p = s.pts, i;
+      c.strokeStyle = strokeHex(d, s); c.lineWidth = s.w; c.beginPath();
+      c.moveTo(p[0][0], p[0][1]);
+      if (p.length === 1) c.lineTo(p[0][0] + 0.01, p[0][1]);
+      else {
+        c.lineTo((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2);
+        for (i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+        c.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+      }
+      c.stroke();
+    });
+  }
+  function redraw() { paint(pad, ctx); }
+  function pos(e) { var r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) * W / r.width, 0, W), clamp((e.clientY - r.top) * H / r.height, 0, H)]; }
+  function isFull() { return pad.strokes.length >= MAXSTROKES || pointCount() >= MAXPTS; }
+  cv.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    if (isFull()) { status("That is the most one picture can hold. Save it and start a new one."); return; }
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    cur = { c: erase ? "p" : "i", w: erase ? size * 2 : size, pts: [pos(e)] };
+    pad.strokes.push(cur); cleared = null; drawing = true;
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.lineCap = "round"; ctx.strokeStyle = strokeHex(pad, cur); ctx.lineWidth = cur.w;
+    ctx.beginPath(); ctx.moveTo(cur.pts[0][0], cur.pts[0][1]); ctx.lineTo(cur.pts[0][0] + 0.01, cur.pts[0][1]); ctx.stroke();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drawing || !cur) return;
+    e.preventDefault();
+    var p = pos(e), l = cur.pts[cur.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) return;
+    if (pointCount() >= MAXPTS) { end(); status("That is the most one picture can hold. Save it and start a new one."); return; }
+    cur.pts.push(p);
+    ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  });
+  function end() { if (!drawing) return; drawing = false; cur = null; redraw(); sync(); }
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  cv.addEventListener("lostpointercapture", end);
+
+  function setPressed(sel, on) { $$(sel).forEach(function (b) { b.setAttribute("aria-pressed", String(on(b))); }); }
+  function setPaper(p) { pad.paper = p; $("#paperM").setAttribute("aria-pressed", String(p === "m")); $("#paperB").setAttribute("aria-pressed", String(p === "b")); redraw(); sync(); }
+  $("#paperM").onclick = function () { setPaper("m"); };
+  $("#paperB").onclick = function () { setPaper("b"); };
+  $$("[data-size]").forEach(function (b) { b.onclick = function () { size = +b.getAttribute("data-size"); setPressed("[data-size]", function (x) { return x === b; }); }; });
+  $("#erase").onclick = function () { erase = !erase; this.setAttribute("aria-pressed", String(erase)); };
+  $("#undo").onclick = function () {
+    if (pad.strokes.length) pad.strokes.pop();
+    else if (cleared) { pad.strokes = cleared; cleared = null; status("Brought your drawing back."); }
+    redraw(); sync();
+  };
+  $("#clear").onclick = function () { if (!pad.strokes.length) return; cleared = pad.strokes; pad.strokes = []; redraw(); sync(); status("Cleared. Undo brings it back."); };
+
+  function titleNow() { return $("#ttl").value.replace(/\s+/g, " ").trim(); }
+  function dirty() { return pad.strokes.length > 0 && encode(packed(pad)) !== baseline; }
+  function sync() {
+    var has = pad.strokes.length > 0;
+    ["save", "share", "png", "svg"].forEach(function (id) { $("#" + id).disabled = !has; });
+    $("#undo").disabled = !has && !cleared;
+    $("#clear").disabled = !has;
+  }
+
+  // ---------- today's prompt ----------
+  var PROMPTS = [
+    "Draw a tree with one apple on it.", "Draw the view from your window.", "Draw a river that never stops.", "Draw your favorite chair using only straight lines.",
+    "Draw a face with your eyes closed.", "Draw something that happened today.", "Draw a bird nobody has seen before.", "Draw the shape of a sound.",
+    "Draw a map of a place that only exists in your head.", "Draw your hand, then draw it again smaller.", "Draw a house with a surprise inside.", "Draw what hope looks like.",
+    "Draw a door that leads somewhere good.", "Draw a crowd made only of circles.", "Draw the weather you wish existed.", "Draw the biggest thing you can in the smallest corner.",
+    "Draw a mountain using only dots.", "Draw a friend as an animal.", "Draw the last thing you ate.", "Draw a path through a forest.",
+    "Draw a bridge.", "Draw a boat in a storm, then the same boat on a calm day.", "Draw something blue and something yellow touching.", "Draw your favorite place on campus.",
+    "Draw a wave.", "Draw a staircase that goes up forever.", "Draw something that makes you laugh.", "Draw a garden with no fences.",
+    "Draw two things that do not belong together, together.", "Draw a mask."
+  ];
+  var pIdx = 0;
+  function showPrompt() {
+    var now = new Date(), day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+    $("#prompt").textContent = PROMPTS[(day + pIdx) % PROMPTS.length];
+  }
+  $("#nextPrompt").onclick = function () { pIdx++; showPrompt(); };
+
+  // ---------- saved on this device ----------
+  var mine = [];
+  function loadMine() {
+    try { var a = JSON.parse(localStorage.getItem("ihArt") || "[]"); mine = (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x.code === "string" && decode(x.code); }).slice(0, MAXMINE); } catch (e) { mine = []; }
+  }
+  function storeMine() { try { localStorage.setItem("ihArt", JSON.stringify(mine)); return true; } catch (e) { return false; } }
+  function twoStep(btn, ask, fn) {
+    var label = btn.textContent;
+    btn.onclick = function () {
+      if (btn.getAttribute("data-armed")) { clearTimeout(btn._t); btn.removeAttribute("data-armed"); btn.textContent = label; fn(); return; }
+      btn.setAttribute("data-armed", "1"); btn.textContent = ask;
+      btn._t = setTimeout(function () { btn.removeAttribute("data-armed"); btn.textContent = label; }, 4000);
+    };
+  }
+  function mkBtn(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "mini"; b.textContent = text; if (fn) b.onclick = fn; return b; }
+  function renderMine() {
+    var ul = $("#mine"); ul.textContent = "";
+    $("#mineNote").textContent = mine.length ? mine.length + (mine.length === 1 ? " piece" : " pieces") + " saved here. They stay on this device." : "Nothing saved yet.";
+    mine.forEach(function (it, i) {
+      var li = document.createElement("li"), d = decode(it.code), h = document.createElement("h3"), row = document.createElement("div"), open = mkBtn("Open"), del = mkBtn("Delete");
+      li.appendChild(thumb(d, it.t || "Untitled"));
+      h.textContent = it.t || "Untitled"; li.appendChild(h);
+      row.className = "row"; row.style.marginTop = "6px";
+      if (dirty()) twoStep(open, "Replace the pad?", function () { openPiece(it); }); else open.onclick = function () { openPiece(it); };
+      row.appendChild(open);
+      row.appendChild(mkBtn("Share", function () { shareCode(it.code, it.t); }));
+      twoStep(del, "Really delete?", function () { mine.splice(i, 1); storeMine(); renderMine(); renderMeter(); status("Deleted."); });
+      row.appendChild(del); li.appendChild(row); ul.appendChild(li);
+    });
+  }
+  function openPiece(it) {
+    var d = decode(it.code); if (!d) return;
+    pad = d; cleared = null; $("#ttl").value = it.t || ""; baseline = encode(packed(pad));
+    $("#paperM").setAttribute("aria-pressed", String(pad.paper === "m")); $("#paperB").setAttribute("aria-pressed", String(pad.paper === "b"));
+    redraw(); sync(); renderMine(); status("Opened. Keep drawing on it, then save it again.");
+  }
+  $("#save").onclick = function () {
+    if (!pad.strokes.length) return;
+    var code = encode(packed(pad)), t = titleNow() || "Untitled";
+    mine.unshift({ t: t, code: code, ts: Date.now() });
+    var dropped = mine.length > MAXMINE; mine = mine.slice(0, MAXMINE);
+    if (!storeMine()) { mine.shift(); status("This browser would not let me save it. You can still download it."); return; }
+    baseline = code; renderMine(); renderMeter();
+    status(dropped ? "Saved. I made room by dropping your oldest piece." : "Saved to your half.");
+  };
+
+  // ---------- downloading ----------
+  function fileBase() { return (titleNow() || "drawing").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "drawing"; }
+  function download(blob, name) {
+    var a = document.createElement("a"), u = URL.createObjectURL(blob);
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  $("#png").onclick = function () { if (cv.toBlob) cv.toBlob(function (b) { if (b) { download(b, fileBase() + ".png"); status("Downloaded a picture."); } }, "image/png"); };
+  $("#svg").onclick = function () {
+    var text = new XMLSerializer().serializeToString(svgOf(pad));
+    download(new Blob([text], { type: "image/svg+xml" }), fileBase() + ".svg"); status("Downloaded an SVG.");
+  };
+
+  // ---------- sharing: a public GitHub post ----------
+  function issueUrl(title, code) {
+    var body = "Drawn on the IdeaHub art page. The wall turns the code below into a picture, so please leave it as it is.\n\n```\n" + code + "\n```\n";
+    return "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent("Art: " + (title || "Untitled").slice(0, 70)) + "&body=" + encodeURIComponent(body);
+  }
+  function shareCode(code, title) {
+    var url = issueUrl(title, code), box = $("#code");
+    box.value = code;
+    if (url.length <= 7000) {
+      window.open(url, "_blank", "noopener");
+      status("Opening a public post on GitHub. It needs a GitHub account, and anyone can read it.");
+      return;
+    }
+    var bare = "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent("Art: " + (title || "Untitled").slice(0, 70)) + "&body=" + encodeURIComponent("Paste the drawing code between the lines below. Please leave it as it is.\n\n```\n\n```\n");
+    var copied = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code); copied = true; } } catch (e) {}
+    window.open(bare, "_blank", "noopener");
+    if (!copied) $("#codeBox").open = true;
+    status(copied ? "That drawing is too big for a link, so I copied its code. Paste it between the lines on the GitHub page." : "That drawing is too big for a link. Copy the drawing code from the box on this page and paste it into the GitHub post.");
+  }
+  $("#share").onclick = function () { if (pad.strokes.length) shareCode(encode(packed(pad)), titleNow()); };
+  $("#shareLink").onclick = function () { status("Draw something, then choose Share with everyone. It opens a public post on GitHub titled Art. Anyone can read it."); $("#h-mine").scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  // ---------- starter art (labeled as starters) ----------
+  function line(a, b) { return [a, b]; }
+  function bez(p0, p1, p2, p3, n) { var o = [], i, t, u; n = n || 24; for (i = 0; i <= n; i++) { t = i / n; u = 1 - t; o.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return o; }
+  function ring(cx, cy, rx, ry, wob, seed) { var o = [], i, a, k, n = 48; for (i = 0; i <= n; i++) { a = i / n * Math.PI * 2; k = 1 + (wob || 0) * Math.sin(3 * a + (seed || 0)) + (wob || 0) * 0.6 * Math.sin(5 * a + 2 * (seed || 0)); o.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return o; }
+  function wave(x, y, len, amp, cycles) { var o = [], i, n = 30; for (i = 0; i <= n; i++) o.push([x + len * i / n, y + Math.sin(i / n * cycles * Math.PI * 2) * amp]); return o; }
+  function S(c, w, pts) { return { c: c, w: w, pts: pts }; }
+  var STARTERS = [
+    { id: "s1", t: "A tree with one apple", d: { paper: "m", strokes: [
+      S("i", 10, bez([360, 552], [375, 470], [380, 420], [386, 384])), S("i", 10, bez([440, 552], [425, 470], [420, 420], [414, 384])),
+      S("i", 8, ring(400, 250, 190, 140, 0.1, 1)), S("i", 14, ring(472, 272, 20, 22, 0, 0)), S("i", 6, line([472, 250], [480, 232])),
+      S("i", 8, bez([90, 554], [300, 532], [500, 578], [710, 550])), S("i", 5, line([150, 566], [160, 548])), S("i", 5, line([600, 562], [592, 544]))] } },
+    { id: "s2", t: "Sun over a hill", d: { paper: "b", strokes: [
+      S("i", 10, ring(560, 170, 55, 55, 0, 0))].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { var a = k / 12 * Math.PI * 2; return S("i", 8, line([560 + Math.cos(a) * 80, 170 + Math.sin(a) * 80], [560 + Math.cos(a) * 108, 170 + Math.sin(a) * 108])); })).concat([
+      S("i", 10, bez([0, 470], [200, 350], [420, 520], [800, 400])), S("i", 8, bez([0, 570], [250, 480], [500, 590], [800, 510]))]) } },
+    { id: "s3", t: "A river", d: { paper: "m", strokes: [
+      S("i", 8, bez([0, 200], [250, 110], [500, 300], [800, 180])), S("i", 8, bez([0, 340], [250, 250], [500, 440], [800, 320])),
+      S("i", 5, wave(80, 270, 150, 8, 2)), S("i", 5, wave(330, 300, 160, 8, 2)), S("i", 5, wave(560, 250, 150, 8, 2)),
+      S("i", 6, bez([0, 470], [200, 520], [500, 420], [800, 500]))] } },
+    { id: "s4", t: "A flower", d: { paper: "b", strokes: [
+      S("i", 12, bez([400, 570], [395, 470], [412, 400], [400, 330])), S("i", 7, bez([402, 480], [450, 420], [500, 430], [520, 410])), S("i", 7, bez([402, 480], [450, 500], [500, 490], [520, 410]))].concat([0, 1, 2, 3, 4, 5].map(function (k) { var a = k / 6 * Math.PI * 2; return S("i", 8, ring(400 + Math.cos(a) * 62, 230 + Math.sin(a) * 62, 40, 40, 0, 0)); })).concat([S("i", 18, ring(400, 230, 22, 22, 0, 0))]) } },
+    { id: "s5", t: "Mountains and a moon", d: { paper: "m", strokes: [
+      S("i", 8, [[0, 480], [150, 330], [260, 430], [400, 250], [540, 420], [650, 340], [800, 470]]), S("i", 8, [[0, 570], [200, 470], [360, 545], [520, 465], [800, 565]]),
+      S("i", 8, ring(650, 120, 40, 40, 0, 0)), S("i", 8, [[120, 90]]), S("i", 8, [[260, 150]]), S("i", 8, [[330, 70]]), S("i", 8, [[470, 140]])] } },
+    { id: "s6", t: "A friendly face", d: { paper: "b", strokes: [
+      S("i", 10, ring(400, 300, 170, 190, 0.05, 2)), S("i", 18, [[340, 260]]), S("i", 18, [[460, 260]]),
+      S("i", 10, bez([320, 360], [360, 430], [440, 430], [480, 360])), S("i", 8, [[300, 210], [360, 200]]), S("i", 8, [[440, 200], [500, 210]])] } }
+  ];
+
+  // ---------- everyone's half: the wall ----------
+  var wall = [], showAll = false, wallOk = false;
+  function plain(t) { return String(t || "").replace(/<[^>]*>/g, " ").replace(/[#*`>_\[\]]/g, " ").replace(/\s+/g, " ").trim(); }
+  function renderWall() {
+    var items = wall.concat(STARTERS.map(function (s) { return { kind: "starter", t: s.t, d: s.d }; })), ul = $("#wall"), shown = showAll ? items : items.slice(0, 6);
+    ul.textContent = "";
+    shown.forEach(function (it) {
+      var li = document.createElement("li"), h = document.createElement("h3"), src = document.createElement("p");
+      li.appendChild(thumb(it.d, it.t)); h.textContent = it.t; li.appendChild(h);
+      src.className = "src"; src.textContent = it.kind === "starter" ? "Starter art from the site" : "Shared by someone on IdeaHub";
+      li.appendChild(src);
+      if (it.kind === "community" && /^https:\/\/github\.com\//.test(it.url)) {
+        var a = document.createElement("a"); a.href = it.url; a.rel = "noopener"; a.textContent = "Open on GitHub"; a.className = "small"; li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    var more = $("#more");
+    if (items.length > 6) { more.hidden = false; more.textContent = showAll ? "Show fewer" : "Show all " + items.length; } else more.hidden = true;
+    renderMeter();
+  }
+  $("#more").onclick = function () { showAll = !showAll; renderWall(); };
+  function setWall(list, ok) {
+    wallOk = ok;
+    wall = list.map(function (x) { var d = decode(x.code); return d ? { kind: "community", t: x.t, d: d, url: x.url } : null; }).filter(Boolean);
+    var n = wall.length;
+    $("#wallNote").textContent = ok
+      ? (n ? n + (n === 1 ? " drawing" : " drawings") + " shared by people on IdeaHub, then starter art from the site. Starters fill any gap, and they are labeled." : "No one has shared a drawing yet, so these are starter drawings from the site. Yours could be the first.")
+      : "I could not reach the shared wall just now, so these are starter drawings from the site.";
+    renderWall();
+  }
+  function loadWall(force) {
+    var key = "ihArtWall", now = Date.now();
+    try { if (!force) { var c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && now - c.t < 600000) { setWall(c.items, true); return; } } } catch (e) {}
+    $("#wallNote").textContent = "Looking for drawings from everyone...";
+    fetch("https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (list) {
+        var items = [];
+        list.forEach(function (i) {
+          if (i.pull_request || !/^\s*art\s*(:|-|–)/i.test(i.title || "")) return;
+          var m = /ihart1\|[mb]\|[0-9a-z~]*/.exec(i.body || "");
+          if (!m || !decode(m[0])) return;
+          items.push({ t: (plain(String(i.title).replace(/^\s*art\s*(:|-|–)\s*/i, "")).slice(0, 70) || "Untitled"), code: m[0], url: i.html_url });
+        });
+        try { sessionStorage.setItem(key, JSON.stringify({ t: now, items: items })); } catch (e) {}
+        setWall(items, true);
+      })
+      .catch(function () { setWall([], false); });
+  }
+  $("#refresh").onclick = function () { loadWall(true); };
+  function renderMeter() { $("#nMine").textContent = mine.length; $("#nAll").textContent = wall.length + STARTERS.length; }
+
+  // ---------- theme ----------
+  var th = $("#theme");
+  function themeLabel() { var d = document.documentElement.getAttribute("data-theme") === "dark"; th.setAttribute("aria-pressed", String(d)); th.textContent = d ? "Light mode" : "Dark mode"; }
+  th.onclick = function () { var d = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", d); try { localStorage.setItem("theme", d); } catch (e) {} themeLabel(); };
+  themeLabel();
+
+  // ---------- go ----------
+  loadMine(); showPrompt(); redraw(); sync(); renderMine(); renderWall(); loadWall(false);
+})();
+</script>
+</body>
+</html>

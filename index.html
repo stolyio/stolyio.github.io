@@ -264,6 +264,7 @@
     <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><svg class="msym" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M8 24V9l8 9 8-9v15" fill="none" stroke="var(--bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
     <nav class="top">
       <a href="board.html">Board</a>
+      <a href="art.html">Art</a>
       <a href="#about">About</a>
       <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
     </nav>
@@ -324,6 +325,11 @@
       area: "ideas", title: "Presentation board",
       blurb: "Drop in your ideas and get a presentation. Your prompt makes half of it and everyone else's ideas make the other half.",
       href: "board.html"
+    },
+    {
+      area: "ideas", title: "Art",
+      blurb: "Draw in two colors, and see what everyone else drew. Half of the wall is yours and half is everyone's.",
+      href: "art.html"
     },
     {
       slug: "app-1", area: "ideas", date: "Dec 7, 2026",
@@ -494,6 +500,18 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-art", area: "log", date: "Dec 7, 2026",
+      title: "An art tab, half yours and half everyone's",
+      blurb: "A page to draw on in two colors, and a wall of what everyone else drew.",
+      body: [
+        "I added an art tab. It has a sketchpad that only uses maize and blue, and a wall of drawings from everyone else.",
+        "Like the rest of the site, it is split in half. What you draw is your half, and it stays in your browser. If you want to, you can share it, and it goes up on everyone's half.",
+        "There is a prompt each day if you don't know what to draw, and a few exercises for when you get stuck. They are simple on purpose.",
+        "I also added more painters to the map, and places to see art near Ann Arbor, like the free museum on campus and the Art Fair every July.",
+        "It's early. Tell me what's missing."
+      ]
+    },
     {
       slug: "log-eden", area: "log", date: "Dec 7, 2026",
       title: "The Garden of Eden starts as the Arb",
@@ -1339,6 +1357,7 @@
   }
 
   var HUB_BOARD = '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M12 16v3M8 19h8"/>';
+  var HUB_ART = '<path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8s-.8-1.5-.8-2.4 .9-1.4 2-1.4H17a4 4 0 004-4c0-4.4-4-8.4-9-8.4z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>';
   var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
   var HUB_MUSIC = '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>';
   var HUB_MIND = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" style="fill:var(--c)"/>';
@@ -1347,6 +1366,7 @@
   function hubHtml() {
     var items = [
       { label: "Board",  href: "board.html", c: "#ffcb05", ic: HUB_BOARD },
+      { label: "Art",    href: "art.html",   c: "#00274c", ic: HUB_ART },
       { label: "About",  href: "#about",     c: "#ffcb05", ic: ICONS.front },
       { label: "Ideas",  href: "#app-1",     c: "#00274c", ic: ICONS.ideas },
       { label: "Games",  href: "games.html", c: "#ffcb05", ic: HUB_PLAY },
