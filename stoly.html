@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stoly | IdeaHub</title>
+<meta name="description" content="One big living map of characters. Half mine, half everyone's.">
+<meta name="theme-color" content="#ffcb05">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stoly">
+<style>
+  /* strictly maize and blue: --bg and --ink swap in dark mode, and nothing else is ever used */
+  :root { --bg: #ffcb05; --ink: #00274c; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  [data-theme="dark"] { --bg: #00274c; --ink: #ffcb05; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.4; display: flex; flex-direction: column; overflow: hidden; }
+  a { color: var(--ink); }
+  button, input, select, textarea { font: inherit; color: var(--ink); }
+  button { background: var(--ink); color: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  button.ghost { background: var(--bg); color: var(--ink); }
+  button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  input[type="range"] { accent-color: var(--ink); padding: 0; border: 0; border-radius: 0; background: none; }
+  input[type="checkbox"] { accent-color: var(--ink); }
+  input, select, textarea { background: var(--bg); border: 2px solid var(--ink); border-radius: 10px; padding: 6px 10px; width: 100%; }
+  input::placeholder, textarea::placeholder { color: var(--ink); opacity: 1; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .nd:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .sr { position: absolute; left: -9999px; }
+
+  .bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 3px solid var(--ink); background: var(--bg); z-index: 6; flex-wrap: wrap; }
+  .mark { font-weight: 800; letter-spacing: -0.01em; text-decoration: none; display: flex; align-items: center; white-space: nowrap; }
+  .mark .h { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 0 7px; margin-left: 3px; }
+  .crumb { font-weight: 800; white-space: nowrap; }
+  .bar input[type="search"] { flex: 1 1 140px; min-width: 120px; max-width: 280px; border-radius: 999px; }
+  .tools { display: flex; gap: 6px; overflow-x: auto; padding: 2px; max-width: 100%; scrollbar-width: none; }
+  .tools::-webkit-scrollbar { display: none; }
+
+  #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #stage canvas { position: absolute; inset: 0; pointer-events: none; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+  #map.grab { cursor: grabbing; }
+  .halfpill { position: absolute; top: 8px; z-index: 3; font-weight: 800; font-size: 0.85rem; background: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; pointer-events: none; }
+  .halfpill.l { left: 8px; } .halfpill.r { right: 8px; }
+  .split { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(92vw, 440px); display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; font-weight: 800; font-size: 0.85rem; z-index: 3; pointer-events: none; }
+  .split span { padding: 3px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .split .a { background: var(--ink); color: var(--bg); }
+  .split .b { background: var(--bg); color: var(--ink); }
+
+  /* the map */
+  .dv { stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 10 10; vector-effect: non-scaling-stroke; }
+  .reg { fill: none; stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .rl { font: 800 calc(15px * var(--ls, 1)) var(--sans); letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(5px * var(--ls, 1)); pointer-events: none; }
+  .rt { fill: none; stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .lk { fill: none; stroke: var(--ink); stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .lk.kin { stroke-width: 1px; stroke-dasharray: 1 5; }
+  .lk.invest { stroke-width: 3px; }
+  .lk.rival { stroke-dasharray: 7 6; }
+  .lk.teach { stroke-width: 2.4px; stroke-dasharray: 10 3 2 3; }
+  .lk.collab { stroke-width: 2.4px; stroke-dasharray: 2 4; }
+  .lk.influence { stroke-width: 1.6px; stroke-dasharray: 12 4; }
+  .lk.spk { stroke-width: 4px; stroke-dasharray: 3 9; animation: march 1.2s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -24; } }
+  #map.united .lk.x { stroke-width: 3px; stroke-dasharray: 3 9; animation: march 1.2s linear infinite; }
+  #map.united.has-sel .lk.x:not(.on), #map.united.has-hit .lk.x:not(.on) { animation: none; stroke-width: 1px; stroke-dasharray: 1 9; }
+  #map.has-sel .lk:not(.on), #map.has-hit .lk:not(.on) { stroke-dasharray: 1 9; stroke-width: 1px; }
+  #map.has-sel .lk.on { stroke-width: 3px; }
+
+  .nd { cursor: pointer; outline: none; }
+  .nd .hv { transition: transform 0.18s; transform-box: fill-box; transform-origin: center; }
+  .nd:hover .hv, .nd:focus-visible .hv { transform: scale(1.14); }
+  #map.has-sel .nd:not(.sel):not(.nb) .hv, #map.has-hit .nd:not(.hit) .hv { transform: scale(0.5); }
+  .sw { transform-box: fill-box; transform-origin: center; animation: sway 7s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-2.2deg) scale(1); } to { transform: rotate(2.2deg) scale(1.025); } }
+  .ey { transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+  .prop { transform-box: fill-box; transform-origin: center; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pp { transform: translate(calc(var(--mx, 0) * var(--k, 1) * 1px), calc(var(--my, 0) * var(--k, 1) * 1px)); }
+  .calm .sw, .calm .ey, .calm .prop, .calm .lk.spk, .calm .lk.x { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .sw, .ey, .prop, .lk.spk, .lk.x { animation: none; } }
+  .me { --body: var(--ink); --f: var(--bg); }
+  .us { --body: var(--bg); --f: var(--ink); }
+  .body { fill: var(--body); stroke: var(--ink); stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .ac { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .ao { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .af { fill: var(--f); stroke: var(--f); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .ff { fill: none; stroke: var(--f); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .ew { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8px; vector-effect: non-scaling-stroke; }
+  .pp { fill: var(--ink); }
+  .lb { display: none; font: 700 calc(12px * var(--ls, 1)) var(--sans); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(4px * var(--ls, 1)); stroke-linejoin: round; pointer-events: none; transform: translateY(calc(var(--ry, 20px) + 14px * var(--ls, 1))); }
+  .nd.big .lb, #map.zhi .lb, .nd.sel .lb, .nd.nb .lb, .nd.hit .lb, .nd:hover .lb, .nd:focus-visible .lb { display: block; }
+  .nd.sel .body { stroke-width: 5px; }
+  .tip { font: 600 12px var(--sans); fill: var(--ink); }
+
+  /* panel */
+  #panel { position: absolute; z-index: 5; right: 0; top: 0; bottom: 0; width: min(380px, 100%); background: var(--bg); border-left: 3px solid var(--ink); padding: 14px 16px 24px; overflow-y: auto; }
+  #panel h2 { margin: 0 28px 2px 0; font-size: 1.35rem; line-height: 1.2; }
+  #panel h3 { margin: 0 0 4px; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  #panel p { margin: 8px 0; }
+  .meta { font-size: 0.85rem; font-weight: 700; margin: 2px 0 8px; }
+  .x { position: absolute; top: 10px; right: 12px; padding: 2px 10px; }
+  .gg { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; margin: 10px 0; }
+  .gg > div { padding: 8px 10px; }
+  .gg > div:first-child { background: var(--ink); color: var(--bg); }
+  .gg p { margin: 0 !important; font-size: 0.92rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chips button { padding: 2px 9px; font-size: 0.82rem; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .acts a, .acts button { display: inline-block; text-decoration: none; background: var(--ink); color: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.92rem; }
+  .acts .ghost { background: var(--bg); color: var(--ink); }
+  .src { font-size: 0.85rem; padding-left: 18px; margin: 4px 0; }
+  .fine { font-size: 0.85rem; }
+  @media (max-width: 720px) { #panel { top: auto; width: 100%; max-height: 62%; border-left: 0; border-top: 3px solid var(--ink); border-radius: 16px 16px 0 0; } .halfpill { display: none; } }
+
+  /* list view */
+  #list { flex: 1; overflow-y: auto; padding: 14px 16px 40px; max-width: 900px; width: 100%; margin: 0 auto; }
+  #list h2 { border-bottom: 4px solid var(--ink); display: inline-block; margin: 18px 0 6px; }
+  #list h3 { margin: 14px 0 4px; font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  #list ul { list-style: none; padding: 0; margin: 0; }
+  #list li { padding: 3px 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  #list li button { padding: 1px 10px; }
+
+  /* dialogs */
+  dialog { border: 3px solid var(--ink); border-radius: 16px; background: var(--bg); color: var(--ink); padding: 16px; width: min(94vw, 540px); max-height: 92vh; overflow-y: auto; }
+  dialog::backdrop { background: var(--bg); }
+  dialog h2 { margin: 0 0 8px; }
+  .row { display: grid; gap: 4px; margin: 8px 0; }
+  .row label { font-weight: 700; font-size: 0.9rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .prev { border: 2px dashed var(--ink); border-radius: 14px; display: grid; place-items: center; padding: 6px; }
+  .prev svg { width: 150px; height: 150px; }
+  #toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 8; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 8px 14px; font-weight: 700; max-width: 92vw; display: none; }
+  #toast.on { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #toast button { background: var(--bg); color: var(--ink); border-color: var(--bg); padding: 2px 10px; }
+  #ghost { position: absolute; left: 12px; bottom: 54px; z-index: 3; max-width: 230px; font-weight: 700; font-size: 0.9rem; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; background: var(--bg); display: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="index.html" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a>
+  <span class="crumb" id="crumb">/ stoly</span>
+  <input id="q" type="search" placeholder="Find a character" aria-label="Find a character" autocomplete="off">
+  <div class="tools" role="toolbar" aria-label="Tools">
+    <button id="bSpark" class="ghost" title="Find a surprising connection">Spark</button>
+    <button id="bTribes" class="ghost" title="See the tribes">Tribes</button>
+    <button id="bUnite" class="ghost" aria-pressed="false" title="Pull every tribe together into one map">Unite</button>
+    <button id="bMake" title="Make your own character">Make a character</button>
+    <button id="bSpaces" class="ghost">Spaces</button>
+    <button id="bView" class="ghost" aria-pressed="false">List view</button>
+    <button id="bFit" class="ghost">Fit</button>
+    <button id="bCalm" class="ghost" aria-pressed="false">Calm</button>
+    <button id="bTheme" class="ghost">Light/Dark</button>
+    <button id="bInstall" class="ghost" hidden>Install app</button>
+    <button id="bHelp" class="ghost">Improve this</button>
+  </div>
+</header>
+
+<div id="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <svg id="map" role="group" aria-label="The Stoly map. Each character is a button. Use the list view for a plain list.">
+    <g id="world"><g id="gDv"></g><g id="gReg"></g><g id="gRt"></g><g id="gLk"></g><g id="gNd"></g></g>
+  </svg>
+  <div class="halfpill l" id="pillL">stoly</div>
+  <div class="halfpill r">everyone</div>
+  <div id="ghost"></div>
+  <div class="split" id="split" aria-label="Half and half"><span class="a" id="splA"></span><span class="b" id="splB"></span></div>
+  <aside id="panel" hidden aria-live="polite"></aside>
+  <div id="toast" role="status"></div>
+</div>
+<main id="list" hidden></main>
+
+<dialog id="maker" aria-labelledby="mkh">
+  <h2 id="mkh">Make a character</h2>
+  <p class="fine">No account needed. It lives in this browser, and you can share a link or send it in to the shared map.</p>
+  <div class="two">
+    <div>
+      <div class="row"><label for="mk-name">Name</label><input id="mk-name" maxlength="40" autocomplete="off"></div>
+      <div class="row"><label for="mk-role">Role</label><select id="mk-role"></select></div>
+      <div class="row"><label for="mk-gives">What it gives</label><input id="mk-gives" maxlength="80" placeholder="a laugh, a map, a hand up"></div>
+      <div class="row"><label for="mk-gets">What it gets</label><input id="mk-gets" maxlength="80" placeholder="ideas, patience, snacks"></div>
+    </div>
+    <div class="prev"><svg id="mk-prev" viewBox="-90 -100 180 180" aria-label="Preview of your character"></svg></div>
+  </div>
+  <div class="row"><label for="mk-blurb">A line about it</label><input id="mk-blurb" maxlength="140"></div>
+  <div class="two">
+    <div class="row"><label for="mk-shape">Shape</label><input id="mk-shape" type="range" min="1" max="200" value="42"></div>
+    <div class="row"><label for="mk-eyes">Eyes</label><select id="mk-eyes"><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option></select></div>
+    <div class="row"><label for="mk-mouth">Mouth</label><select id="mk-mouth"><option value="0">Smile</option><option value="1">Flat</option><option value="2">Oh</option><option value="3">Grin</option><option value="4">Wavy</option><option value="5">Tongue</option></select></div>
+    <div class="row"><label for="mk-acc">Extra</label><select id="mk-acc"></select></div>
+    <div class="row"><label for="mk-spots">Spots</label><select id="mk-spots"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+    <div class="row"><label for="mk-link">Connect to (names)</label><input id="mk-link" list="mk-names" placeholder="Plato, Spotify"><datalist id="mk-names"></datalist></div>
+  </div>
+  <div class="row"><label><input id="mk-pin" type="checkbox" style="width:auto"> <span id="mk-pinl">Put it in this space's half</span></label></div>
+  <div class="acts">
+    <button id="mk-save">Save</button>
+    <button id="mk-rand" class="ghost" type="button">Surprise me</button>
+    <button id="mk-share" class="ghost" type="button">Copy share link</button>
+    <button id="mk-send" class="ghost" type="button">Send to the shared map</button>
+    <button id="mk-cancel" class="ghost" type="button">Close</button>
+  </div>
+</dialog>
+
+<dialog id="spaces" aria-labelledby="sph">
+  <h2 id="sph">Spaces</h2>
+  <p class="fine">Every space has the same split: half theirs, half everyone's.</p>
+  <div id="spList" class="chips"></div>
+  <div class="row"><label for="sp-name">Make a new space</label><input id="sp-name" maxlength="24" placeholder="a name, a school, a crew"></div>
+  <div class="acts"><button id="sp-make">Make it</button><button id="sp-close" class="ghost">Close</button></div>
+</dialog>
+
+<script src="stoly-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.STOLY, REPO = "stolyio/stolyio.github.io";
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function f1(v) { return Math.round(v * 10) / 10; }
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 16777619); } return h >>> 0; }
+  function rng(seed) { var s = typeof seed === "number" ? seed >>> 0 : hash(String(seed)); return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  // ---------- theme, calm, install ----------
+  var root = document.documentElement;
+  (function () { var t = store("theme"); if (t) root.setAttribute("data-theme", t); })();
+  $("#bTheme").onclick = function () { var d = root.getAttribute("data-theme") === "dark"; var t = d ? "light" : "dark"; root.setAttribute("data-theme", t); store("theme", t); paintSky(true); };
+  var calm = store("stolyCalm") === "1" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function setCalm(v) { calm = v; root.classList.toggle("calm", v); $("#bCalm").setAttribute("aria-pressed", v ? "true" : "false"); store("stolyCalm", v ? "1" : "0"); }
+  $("#bCalm").onclick = function () { setCalm(!calm); };
+  setCalm(calm);
+
+  var deferred = null, standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (!standalone) $("#bInstall").hidden = false;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  $("#bInstall").onclick = installHelp;
+  function installHelp() {
+    if (deferred) { deferred.prompt(); deferred = null; return; }
+    openPanel('<h2>Install the app</h2><p>It opens fast, fills the screen and keeps working without a connection.</p>' +
+      '<p><b>iPhone or iPad:</b> tap the Share button, then Add to Home Screen.</p>' +
+      '<p><b>Android or desktop Chrome:</b> open the browser menu and choose Install app.</p>' +
+      '<p class="fine">There is no store, no account and no cost. It is just this page, saved to your device.</p>');
+  }
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+
+  // ---------- spaces ----------
+  var BASE = ["stoly", "umich", "osu"];
+  function getSpaces() { try { return JSON.parse(store("stolySpaces") || "[]"); } catch (e) { return []; } }
+  function getMine() { try { return JSON.parse(store("stolyMine") || "[]"); } catch (e) { return []; } }
+  function getKept() { try { return JSON.parse(store("stolyLinks") || "[]"); } catch (e) { return []; } }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "space"; }
+  function pendingShare() { var m = /^#c=(.+)$/.exec(location.hash || ""); if (!m) return null; try { return JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return null; } }
+  var shared = pendingShare();
+  function curSpace() {
+    var h = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
+    if (shared && /^c=/.test(h)) return store("stolyLast") || "stoly";
+    if (BASE.indexOf(h) >= 0) return h;
+    var c = getSpaces().filter(function (s) { return s.id === h; })[0];
+    return c ? c.id : "stoly";
+  }
+  function spaceName(id) { var c = getSpaces().filter(function (s) { return s.id === id; })[0]; return c ? c.name : id; }
+
+  // ---------- characters ----------
+  var KIND = { space: 40, company: 32, product: 24, music: 30, podcast: 28, celeb: 30, creator: 30, brand: 24, artist: 30, inventor: 30, thinker: 30, odd: 28, story: 26, author: 26, page: 27, idea: 23, note: 16, place: 27, tradition: 23, campus: 30, event: 30, you: 32 };
+  var KINDNAME = { space: "space", campus: "campus", company: "company", product: "product", music: "music", podcast: "podcast", celeb: "business icon", creator: "creator", brand: "brand", artist: "artist", inventor: "inventor or discoverer", thinker: "thinker", odd: "wacky original", story: "story", author: "author", page: "page", idea: "idea", note: "log note", place: "place", tradition: "tradition", event: "event", you: "your character" };
+  var BIGKIND = { space: 1, company: 1, campus: 1, you: 1 };
+  var ACC = ["none", "horns", "halo", "crown", "sprout", "phones", "cap", "antenna", "beret", "bulb", "glasses", "shades", "party", "moustache", "propeller"];
+  var ACCNAME = ["Nothing", "Horns", "Halo", "Crown", "Sprout", "Headphones", "Grad cap", "Antenna", "Beret", "Light bulb", "Round glasses", "Shades", "Party hat", "Moustache", "Propeller"];
+  var ROLES = { "Spark": "Starts things.", "Wild card": "Surprises everyone, itself included.", "Friendly rival": "Makes everyone better by pushing back.", "Quiet builder": "Does the work nobody sees.", "Storyteller": "Remembers why it matters.", "Peacemaker": "Keeps the table together.", "Scout": "Finds the next thing first." };
+  var MOUTHS = 6;
+
+  function blobPts(r, lobes, R, amp) { var pts = []; for (var i = 0; i < lobes; i++) { var a = i / lobes * Math.PI * 2 - Math.PI / 2, rr = r * (1 - amp + R() * amp * 2); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); } return pts; }
+  function smooth(p) {
+    var n = p.length, d = "M" + f1(p[0][0]) + " " + f1(p[0][1]);
+    for (var i = 0; i < n; i++) {
+      var p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+      d += "C" + f1(p1[0] + (p2[0] - p0[0]) / 6) + " " + f1(p1[1] + (p2[1] - p0[1]) / 6) + " " + f1(p2[0] - (p3[0] - p1[0]) / 6) + " " + f1(p2[1] - (p3[1] - p1[1]) / 6) + " " + f1(p2[0]) + " " + f1(p2[1]);
+    }
+    return d + "Z";
+  }
+  function P(r) { return function () { var a = arguments, o = ""; for (var i = 0; i < a.length; i++) { o += typeof a[i] === "string" ? a[i] : " " + f1(a[i] * r); } return o; }; }
+  function defaultAcc(n, R) {
+    if (n.hub) return n.id === "stoly" ? "sprout" : "cap";
+    if (n.id === "goat") return "horns";
+    if (n.kind === "odd") return ["party", "moustache", "propeller", "shades", "antenna", "glasses"][Math.floor(R() * 6)];
+    var m = { space: "cap", page: "sprout", idea: "bulb", note: "none", place: "none", tradition: "party", campus: "cap", event: "crown", company: "antenna", product: "antenna", music: "phones", podcast: "phones", celeb: "shades", creator: "shades", brand: "crown", artist: "beret", inventor: "bulb", thinker: "glasses", story: "sprout", author: "beret", you: "sprout" };
+    return m[n.kind] || "none";
+  }
+  function accessory(a, r, n) {
+    var p = P(r), back = "", front = "", s = function (v) { return f1(v * r); };
+    switch (a) {
+      case "horns": back = '<path class="ac" d="' + p("M", -.5, -.6, "Q", -.9, -1.05, -.5, -1.42, "Q", -.62, -1.02, -.2, -.82, "Z") + '"/><path class="ac" d="' + p("M", .5, -.6, "Q", .9, -1.05, .5, -1.42, "Q", .62, -1.02, .2, -.82, "Z") + '"/>'; break;
+      case "halo": back = '<ellipse class="ao" cx="0" cy="' + s(-1.2) + '" rx="' + s(.42) + '" ry="' + s(.11) + '"/>'; break;
+      case "crown": front = '<path class="ac" d="' + p("M", -.42, -.82, "L", -.46, -1.24, "L", -.2, -1.02, "L", 0, -1.34, "L", .2, -1.02, "L", .46, -1.24, "L", .42, -.82, "Z") + '"/>'; break;
+      case "sprout": back = '<path class="ao" d="' + p("M", 0, -.9, "Q", .06, -1.15, 0, -1.34) + '"/><path class="ac" d="' + p("M", 0, -1.3, "Q", -.34, -1.52, -.5, -1.22, "Q", -.2, -1.12, 0, -1.3, "Z") + '"/><path class="ac" d="' + p("M", 0, -1.3, "Q", .34, -1.52, .5, -1.22, "Q", .2, -1.12, 0, -1.3, "Z") + '"/>'; break;
+      case "phones": back = '<path class="ao" d="' + p("M", -.95, .02, "Q", -.98, -1.3, 0, -1.3, "Q", .98, -1.3, .95, .02) + '"/><rect class="ac" x="' + s(-1.12) + '" y="' + s(-.2) + '" width="' + s(.3) + '" height="' + s(.56) + '" rx="' + s(.1) + '"/><rect class="ac" x="' + s(.82) + '" y="' + s(-.2) + '" width="' + s(.3) + '" height="' + s(.56) + '" rx="' + s(.1) + '"/>'; break;
+      case "cap": front = '<path class="ac" d="' + p("M", -.86, -.92, "L", 0, -1.22, "L", .86, -.92, "L", 0, -.66, "Z") + '"/><path class="ao" d="' + p("M", .72, -.9, "L", .78, -.5) + '"/><circle class="ac" cx="' + s(.78) + '" cy="' + s(-.46) + '" r="' + s(.07) + '"/>'; break;
+      case "antenna": back = '<path class="ao" d="' + p("M", 0, -.9, "L", .16, -1.34) + '"/>' + (n && n.kind === "company" ? '<rect class="ac" x="' + s(.05) + '" y="' + s(-1.55) + '" width="' + s(.24) + '" height="' + s(.24) + '"/>' : '<circle class="ac" cx="' + s(.16) + '" cy="' + s(-1.42) + '" r="' + s(.12) + '"/>'); break;
+      case "beret": front = '<ellipse class="ac" cx="' + s(-.08) + '" cy="' + s(-.95) + '" rx="' + s(.66) + '" ry="' + s(.26) + '"/><circle class="ac" cx="' + s(.02) + '" cy="' + s(-1.24) + '" r="' + s(.07) + '"/>'; break;
+      case "bulb": back = '<path class="ao" d="' + p("M", 0, -.9, "L", 0, -1.08) + '"/><circle cx="0" cy="' + s(-1.35) + '" r="' + s(.26) + '" fill="var(--bg)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/><rect class="ac" x="' + s(-.12) + '" y="' + s(-1.12) + '" width="' + s(.24) + '" height="' + s(.12) + '"/><path class="ao" style="stroke-width:2px" d="' + p("M", -.42, -1.62, "L", -.55, -1.72, "M", 0, -1.74, "L", 0, -1.9, "M", .42, -1.62, "L", .55, -1.72) + '"/>'; break;
+      case "glasses": front = '<circle class="ff" cx="' + s(-.3) + '" cy="' + s(-.12) + '" r="' + s(.24) + '"/><circle class="ff" cx="' + s(.3) + '" cy="' + s(-.12) + '" r="' + s(.24) + '"/><path class="ff" d="' + p("M", -.06, -.12, "L", .06, -.12) + '"/>'; break;
+      case "shades": front = '<ellipse class="af" cx="' + s(-.3) + '" cy="' + s(-.1) + '" rx="' + s(.27) + '" ry="' + s(.18) + '"/><ellipse class="af" cx="' + s(.3) + '" cy="' + s(-.1) + '" rx="' + s(.27) + '" ry="' + s(.18) + '"/><path class="ff" d="' + p("M", -.04, -.14, "L", .04, -.14) + '"/>'; break;
+      case "party": back = '<path class="ac" d="' + p("M", -.32, -.88, "L", .32, -.88, "L", .04, -1.6, "Z") + '"/><circle class="ac" cx="' + s(.04) + '" cy="' + s(-1.62) + '" r="' + s(.09) + '"/>'; break;
+      case "moustache": front = '<path class="af" d="' + p("M", 0, .24, "Q", -.26, .04, -.58, .22, "Q", -.34, .44, 0, .3, "Q", .34, .44, .58, .22, "Q", .26, .04, 0, .24, "Z") + '"/>'; break;
+      case "propeller": back = '<path class="ac" d="' + p("M", -.34, -.86, "Q", 0, -1.16, .34, -.86, "Z") + '"/><g class="prop"><path class="ao" d="' + p("M", -.46, -1.2, "L", .46, -1.2) + '"/></g>'; break;
+    }
+    return { back: back, front: front };
+  }
+  function charSVG(n, r) {
+    var look = n.look || {}, R = rng(look.shape != null ? "L" + look.shape : n.id);
+    var lobes = 7 + Math.floor(R() * 4), body = smooth(blobPts(r, lobes, R, n.kind === "note" ? 0.07 : 0.13));
+    var e1 = Math.floor(R() * 5), e2 = Math.floor(R() * 4), m1 = Math.floor(R() * MOUTHS), sp1 = Math.floor(R() * 3), R2 = R;
+    var eyes = look.eyes != null ? +look.eyes : (n.kind === "odd" ? [1, 2, 3, 3][e2] : [1, 2, 2, 2, 3][e1]);
+    if (n.hub) eyes = 2;
+    var mouth = look.mouth != null ? +look.mouth : m1, spots = look.spots != null ? +look.spots : sp1;
+    var acc = look.acc != null ? ACC[+look.acc] || "none" : defaultAcc(n, R);
+    var p = P(r), s = function (v) { return f1(v * r); }, o = "", i;
+    var ac = accessory(acc, r, n);
+    var ew = r * (eyes === 1 ? .27 : eyes === 2 ? .19 : .15), k = f1(r * .075);
+    var pos = eyes === 1 ? [[0, -.12]] : eyes === 2 ? [[-.32, -.12], [.32, -.12]] : [[-.42, -.06], [0, -.3], [.42, -.06]];
+    o += ac.back;
+    if (n.hub) {
+      var id = "hc" + hash(n.id);
+      o += '<defs><clipPath style="fill:var(--ink)" id="' + id + '"><rect style="fill:var(--ink)" x="' + s(-2) + '" y="' + s(-2) + '" width="' + s(2) + '" height="' + s(4) + '"/></clipPath><clipPath style="fill:var(--ink)" id="' + id + 'r"><rect style="fill:var(--ink)" x="0" y="' + s(-2) + '" width="' + s(2) + '" height="' + s(4) + '"/></clipPath></defs>';
+      o += '<path class="body" style="fill:var(--bg)" d="' + body + '"/><path d="' + body + '" style="fill:var(--ink)" clip-path="url(#' + id + ')"/><path class="body" style="fill:none" d="' + body + '"/>';
+    } else { o += '<path class="body" d="' + body + '"/>'; }
+    for (i = 0; i < spots; i++) { o += '<circle class="af" cx="' + s((R() - .5) * 1.2) + '" cy="' + s(.1 + R() * .5) + '" r="' + s(.05 + R() * .04) + '"/>'; }
+    for (i = 0; i < pos.length; i++) {
+      var ex = s(pos[i][0]), ey = s(pos[i][1]);
+      o += '<g class="ey" style="animation-delay:-' + f1(R() * 5) + 's"><circle class="ew" cx="' + ex + '" cy="' + ey + '" r="' + f1(ew) + '"/><circle class="pp" style="--k:' + k + '" cx="' + ex + '" cy="' + ey + '" r="' + f1(ew * .52) + '"/></g>';
+    }
+    var my = .36, mx = .28, mp;
+    switch (mouth) {
+      case 0: mp = '<path class="ff" d="' + p("M", -mx, .3, "Q", 0, .62, mx, .3) + '"/>'; break;
+      case 1: mp = '<path class="ff" d="' + p("M", -.2, .4, "L", .2, .4) + '"/>'; break;
+      case 2: mp = '<circle class="ff" cx="0" cy="' + s(.42) + '" r="' + s(.1) + '"/>'; break;
+      case 3: mp = '<path class="af" d="' + p("M", -mx - .04, .28, "Q", 0, .7, mx + .04, .28, "Z") + '"/>'; break;
+      case 4: mp = '<path class="ff" d="' + p("M", -.32, .4, "Q", -.16, .24, 0, .4, "T", .32, .4) + '"/>'; break;
+      default: mp = '<path class="ff" d="' + p("M", -mx, .3, "Q", 0, .6, mx, .3) + '"/><path class="af" d="' + p("M", -.08, .46, "Q", 0, .8, .1, .46, "Z") + '"/>';
+    }
+    if (acc === "moustache") mp = mp.replace(/class="af"/g, 'class="ff"');
+    if (n.hub) {
+      var sm = p("M", -.38, .24, "Q", 0, .78, .38, .24), st = ';fill:none;stroke-width:3.5px;stroke-linecap:round;vector-effect:non-scaling-stroke"';
+      mp = '<path d="' + sm + '" style="stroke:var(--bg)' + st + ' clip-path="url(#' + id + ')"/><path d="' + sm + '" style="stroke:var(--ink)' + st + ' clip-path="url(#' + id + 'r)"/>';
+    }
+    o += mp + ac.front;
+    return o;
+  }
+
+  // ---------- model ----------
+  var space, nodes, byId, links, tribesUsed, anchors, sel = null, hits = null, united = false;
+  var gDv = $("#gDv"), gReg = $("#gReg"), gRt = $("#gRt"), gLk = $("#gLk"), gNd = $("#gNd"), world = $("#world"), svg = $("#map"), stage = $("#stage");
+  function mk(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  function build(sp) {
+    space = sp; sel = null; hits = null;
+    store("stolyLast", sp);
+    var custom = getSpaces().filter(function (s) { return s.id === sp; })[0];
+    var tmap = {}; D.tribes.forEach(function (t) { tmap[t.id] = t; });
+    tmap.yours = { id: "yours", label: "Yours", space: sp };
+    nodes = []; byId = {};
+    function add(src, mine) {
+      var n = {}; for (var k in src) n[k] = src[k];
+      n.tags = n.tags || []; n.mine = !!mine;
+      n.hub = n.id === sp && n.kind === "space";
+      if (n.hub) n.side = 0; else if (n.tribe === "you") n.side = 0; else if (n.space === sp) n.side = -1; else n.side = 1;
+      if (n.hub) n.tribe = "hub";
+      nodes.push(n); byId[n.id] = n;
+    }
+    D.nodes.forEach(function (n) { if (n.space && n.space !== sp) return; add(n, false); });
+    if (custom) add({ id: sp, name: custom.name, kind: "space", tribe: "hub", blurb: "A space of its own. The left half is theirs, the right half is everyone's.", gives: "A home for ideas", gets: "Everyone's input", tags: ["community"] }, true);
+    getMine().forEach(function (m) { if (!m.space || m.space === sp) { if (m.pin && m.space !== sp) return; add(m, true); } });
+    if (!byId[sp]) { add({ id: sp, name: spaceName(sp), kind: "space", tribe: "hub", blurb: "", gives: "", gets: "", tags: [] }, true); }
+    links = [];
+    var seen = {};
+    function addLink(a, b, t, label) { if (!byId[a] || !byId[b] || a === b) return; var k = a < b ? a + "|" + b : b + "|" + a; if (seen[k]) return; seen[k] = 1; links.push({ a: byId[a], b: byId[b], t: t || "tie", label: label }); }
+    D.links.forEach(function (l) { addLink(l.a, l.b, l.t, l.label); });
+    getKept().forEach(function (l) { addLink(l.a, l.b, "tie", "Your spark"); });
+    getMine().forEach(function (m) { (m.links || []).forEach(function (id) { addLink(m.id, id, "tie"); }); });
+    nodes.forEach(function (n) { n.deg = 0; });
+    links.forEach(function (l) { l.a.deg++; l.b.deg++; });
+    nodes.forEach(function (n) {
+      var base = KIND[n.kind] || 24; n.r = n.hub ? 62 : base * (1 + Math.min(n.deg, 10) * 0.035);
+      if (n.side < 0 && sp !== "stoly" && !n.hub) n.r *= 1.2;
+      n.big = n.hub || n.deg >= 5 || !!BIGKIND[n.kind];
+    });
+    // tribes present
+    var cnt = {}; nodes.forEach(function (n) { if (!n.hub) cnt[n.tribe] = (cnt[n.tribe] || 0) + 1; });
+    tribesUsed = Object.keys(cnt).map(function (id) { return { id: id, label: (tmap[id] || { label: id }).label, note: (tmap[id] || {}).note, n: cnt[id], side: 0 }; });
+    var lefts = [], rights = [], mids = [];
+    tribesUsed.forEach(function (t) {
+      var anyL = nodes.some(function (n) { return n.tribe === t.id && n.side < 0; }), anyR = nodes.some(function (n) { return n.tribe === t.id && n.side > 0; });
+      t.side = t.id === "you" ? 0 : (anyL ? -1 : (anyR ? 1 : 0));
+      (t.side < 0 ? lefts : t.side > 0 ? rights : mids).push(t);
+    });
+    anchors = {};
+    if (united) uniteAnchors(); else packTribes();
+    anchors.hub = { x: 0, y: 0, R: 90 };
+    layout();
+    renderAll();
+    updateSplit();
+  }
+
+  function uniteAnchors() {
+    [-1, 1].forEach(function (sg) {
+      var mem = nodes.filter(function (n) { return n.side === sg && !n.hub; });
+      var R = Math.max(130, Math.sqrt(mem.reduce(function (a, n) { return a + Math.pow(n.r + 18, 2); }, 0) / 0.62));
+      tribesUsed.forEach(function (t) { if (t.side === sg) anchors[t.id] = { x: sg * (R + 120), y: 0, R: R }; });
+    });
+    tribesUsed.forEach(function (t) { if (t.side === 0) anchors[t.id] = { x: 0, y: 440, R: 110 }; });
+  }
+  function packTribes() {
+    var PR = rng("pack" + space), i, j, a, b, dx, dy, d, mn, it, hubC = { x: 0, y: 0, R: 100, fixed: true };
+    tribesUsed.forEach(function (t, idx) {
+      var mem = nodes.filter(function (n) { return n.tribe === t.id; });
+      t.R = Math.max(80, Math.sqrt(mem.reduce(function (s0, n) { return s0 + Math.pow(n.r + 20, 2); }, 0) / 0.75));
+      t.x = t.side * (t.R + 160 + PR() * 800); t.y = t.side === 0 ? 520 : (PR() - .5) * 600;
+    });
+    for (it = 0; it < 700; it++) {
+      var cool = Math.max(0.15, 1 - it / 600);
+      tribesUsed.forEach(function (t) {
+        var wantX = t.side * (t.R + 100);
+        t.x += (wantX - t.x) * 0.006 * cool; t.y += (t.side === 0 ? (t.R + 200 - t.y) * 0.01 : -t.y * 0.04) * cool;
+      });
+      var all = tribesUsed.concat([hubC]);
+      for (i = 0; i < all.length; i++) for (j = i + 1; j < all.length; j++) {
+        a = all[i]; b = all[j]; dx = b.x - a.x; dy = b.y - a.y; d = Math.sqrt(dx * dx + dy * dy) || 0.1; mn = a.R + b.R + 22;
+        if (d < mn) { var push = (mn - d) * 0.5; dx /= d; dy /= d; if (!a.fixed) { a.x -= dx * push * (b.fixed ? 2 : 1); a.y -= dy * push * (b.fixed ? 2 : 1); } if (!b.fixed) { b.x += dx * push * (a.fixed ? 2 : 1); b.y += dy * push * (a.fixed ? 2 : 1); } }
+      }
+      tribesUsed.forEach(function (t) { if (t.side < 0 && t.x > -(t.R + 30)) t.x = -(t.R + 30); if (t.side > 0 && t.x < t.R + 30) t.x = t.R + 30; });
+    }
+    tribesUsed.forEach(function (t) { anchors[t.id] = { x: t.x, y: t.y, R: t.R }; });
+  }
+
+  var rand;
+  function layout() {
+    rand = rng("layout" + space);
+    nodes.forEach(function (n) {
+      var a = anchors[n.tribe] || { x: 0, y: 0, R: 60 }, ang = rand() * 6.283, rr = Math.sqrt(rand()) * a.R * 0.7;
+      n.x = n.hub ? 0 : a.x + Math.cos(ang) * rr; n.y = n.hub ? 0 : a.y + Math.sin(ang) * rr; n.vx = 0; n.vy = 0; n.fixed = n.hub; n.pin = false;
+    });
+    for (var i = 0; i < 520; i++) tick(Math.max(0.05, 1 - i / 440));
+  }
+  function tick(a) {
+    var N = nodes, i, j, n, m, dx, dy, d2, d, f, mind, an, L, k;
+    for (i = 0; i < N.length; i++) { n = N[i]; if (n.fixed || n.pin) continue; an = anchors[n.tribe] || anchors.hub; n.vx += (an.x - n.x) * 0.009 * a; n.vy += (an.y - n.y) * 0.009 * a; if (an.R) { var od = Math.hypot(n.x - an.x, n.y - an.y); if (od > an.R * 0.9) { n.vx += (an.x - n.x) / od * (od - an.R * 0.9) * 0.2; n.vy += (an.y - n.y) / od * (od - an.R * 0.9) * 0.2; } } }
+    for (i = 0; i < N.length; i++) {
+      n = N[i];
+      for (j = i + 1; j < N.length; j++) {
+        m = N[j]; dx = m.x - n.x; dy = m.y - n.y; d2 = dx * dx + dy * dy;
+        if (d2 < 0.01) { dx = rand() - .5; dy = rand() - .5; d2 = .5; }
+        d = Math.sqrt(d2); mind = n.r + m.r + 16;
+        f = 3800 / (d2 + 500) * a; if (d < mind) f += (mind - d) * 0.09;
+        dx /= d; dy /= d;
+        if (!n.fixed && !n.pin) { n.vx -= dx * f; n.vy -= dy * f; }
+        if (!m.fixed && !m.pin) { m.vx += dx * f; m.vy += dy * f; }
+      }
+    }
+    for (i = 0; i < links.length; i++) {
+      L = links[i]; n = L.a; m = L.b; dx = m.x - n.x; dy = m.y - n.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
+      f = (d - (n.r + m.r + 80)) * (n.tribe === m.tribe ? 0.025 : 0.004) * a; dx /= d; dy /= d;
+      if (!n.fixed && !n.pin) { n.vx += dx * f; n.vy += dy * f; }
+      if (!m.fixed && !m.pin) { m.vx -= dx * f; m.vy -= dy * f; }
+    }
+    for (i = 0; i < N.length; i++) {
+      n = N[i]; if (n.fixed || n.pin) continue;
+      if (n.side < 0) { k = -(n.r + 55); if (n.x > k) n.vx -= (n.x - k) * 0.12; }
+      else if (n.side > 0) { k = n.r + 55; if (n.x < k) n.vx += (k - n.x) * 0.12; }
+      n.vx *= 0.78; n.vy *= 0.78;
+      var sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy); if (sp > 40) { n.vx *= 40 / sp; n.vy *= 40 / sp; }
+      n.x += n.vx; n.y += n.vy;
+    }
+  }
+
+  // ---------- rendering ----------
+  function curve(L) {
+    var a = L.a, b = L.b, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bend = ((hash(a.id + b.id) % 200) / 200 - .5) * 0.5 * len * 0.6;
+    return "M" + f1(a.x) + " " + f1(a.y) + "Q" + f1(mx - dy / len * bend) + " " + f1(my + dx / len * bend) + " " + f1(b.x) + " " + f1(b.y);
+  }
+  function renderAll() {
+    [gDv, gReg, gRt, gLk, gNd].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
+    var dv = mk("line", { "class": "dv", x1: 0, y1: -4000, x2: 0, y2: 4000 }); gDv.appendChild(dv);
+    links.forEach(function (L) { var p = mk("path", { "class": "lk " + L.t + (L.a.side * L.b.side < 0 ? " x" : "") }); L.el = p; gLk.appendChild(p); var t = mk("title", {}); t.textContent = L.a.name + " and " + L.b.name + (L.label ? ": " + L.label : ""); p.appendChild(t); });
+    nodes.forEach(function (n) {
+      var g = mk("g", { "class": "nd " + (n.hub ? "hub me" : (n.side < 0 || n.tribe === "you" ? "me" : "us")) + (n.big ? " big" : ""), tabindex: 0, role: "button", "aria-label": n.name + ", " + (KINDNAME[n.kind] || n.kind) });
+      g.dataset.id = n.id; n.el = g;
+      var hv = mk("g", { "class": "hv" }), sw = mk("g", { "class": "sw", style: "animation-delay:-" + f1((hash(n.id) % 70) / 10) + "s;animation-duration:" + f1(5 + (hash(n.id + "d") % 40) / 10) + "s" });
+      sw.innerHTML = charSVG(n, n.r); hv.appendChild(sw); g.appendChild(hv);
+      var t = mk("text", { "class": "lb", style: "--ry:" + f1(n.r) + "px" }); t.textContent = n.name; g.appendChild(t);
+      if (n.hub) { var cl = g.className.baseVal; }
+      gNd.appendChild(g);
+    });
+    drawPositions(); drawRegions();
+    if (!nodes.some(function (n) { return n.side < 0 && !n.hub; })) { $("#ghost").style.display = "block"; $("#ghost").textContent = "This half is waiting for you. Make a character and tick the box to put it here."; } else { $("#ghost").style.display = "none"; }
+    $("#pillL").textContent = spaceName(space) + "'s half";
+    $("#crumb").textContent = "/ " + spaceName(space);
+    document.title = spaceName(space) + " | Stoly | IdeaHub";
+  }
+  function drawPositions() {
+    nodes.forEach(function (n) { n.el.setAttribute("transform", "translate(" + f1(n.x) + " " + f1(n.y) + ")"); });
+    links.forEach(function (L) { L.el.setAttribute("d", curve(L)); });
+  }
+  function drawRegions() {
+    while (gReg.firstChild) gReg.removeChild(gReg.firstChild); while (gRt.firstChild) gRt.removeChild(gRt.firstChild);
+    var groups = united ? [{ id: "u-l", label: spaceName(space) + "'s half", side: -1, test: function (n) { return n.side < 0; } }, { id: "u-r", label: "Everyone", side: 1, test: function (n) { return n.side > 0; } }, { id: "u-y", label: "You", side: 0, test: function (n) { return n.tribe === "you"; } }] : tribesUsed.map(function (t) { return { id: t.id, label: t.label, side: t.side, test: function (n) { return n.tribe === t.id; } }; });
+    groups.forEach(function (t) {
+      var mem = nodes.filter(function (n) { return !n.hub && t.test(n); }); if (!mem.length) return;
+      var cx = 0, cy = 0; mem.forEach(function (n) { cx += n.x; cy += n.y; }); cx /= mem.length; cy /= mem.length;
+      var R0 = 0; mem.forEach(function (n) { R0 = Math.max(R0, Math.hypot(n.x - cx, n.y - cy) + n.r); }); R0 += 34;
+      var rr = rng("reg" + t.id), pts = [], K = 14;
+      for (var i = 0; i < K; i++) { var a = i / K * Math.PI * 2; pts.push([cx + Math.cos(a) * R0 * (0.94 + rr() * 0.12), cy + Math.sin(a) * R0 * (0.94 + rr() * 0.12)]); }
+      var path = mk("path", { "class": "reg" }); path.setAttribute("d", smoothAbs(pts)); gReg.appendChild(path);
+      var top = 1e9; mem.forEach(function (n) { top = Math.min(top, n.y - n.r); }); var tx = mk("text", { "class": united ? "rl" : "rl rlc", x: f1(cx), y: f1(top - 18), "data-t": t.id, tabindex: united ? "-1" : "0", role: united ? "presentation" : "button", "aria-label": "Tribe: " + t.label, style: united ? "" : "pointer-events:all;cursor:pointer" }); tx.textContent = t.label; gReg.appendChild(tx);
+      if (t.side !== 0) { var rt = mk("path", { "class": "rt" }); var bx = cx * 0.45, by = cy * 0.45 + (hash(t.id) % 60 - 30); rt.setAttribute("d", "M0 0Q" + f1(bx) + " " + f1(by) + " " + f1(cx - cx / Math.hypot(cx, cy) * R0 * .9) + " " + f1(cy - cy / Math.hypot(cx, cy) * R0 * .9)); gRt.appendChild(rt); }
+    });
+  }
+  function smoothAbs(p) {
+    var n = p.length, d = "M" + f1(p[0][0]) + " " + f1(p[0][1]);
+    for (var i = 0; i < n; i++) { var p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n]; d += "C" + f1(p1[0] + (p2[0] - p0[0]) / 6) + " " + f1(p1[1] + (p2[1] - p0[1]) / 6) + " " + f1(p2[0] - (p3[0] - p1[0]) / 6) + " " + f1(p2[1] - (p3[1] - p1[1]) / 6) + " " + f1(p2[0]) + " " + f1(p2[1]); }
+    return d + "Z";
+  }
+  function updateSplit() {
+    var l = nodes.filter(function (n) { return n.side < 0; }).length + 1, r = nodes.filter(function (n) { return n.side > 0; }).length;
+    $("#splA").textContent = spaceName(space) + " " + l; $("#splB").textContent = "everyone " + r;
+  }
+
+  // ---------- view ----------
+  var view = { x: 0, y: 0, k: 1 }, tween = null;
+  function applyView() { world.setAttribute("transform", "translate(" + f1(view.x) + " " + f1(view.y) + ") scale(" + view.k.toFixed(4) + ")"); svg.style.setProperty("--ls", (1 / view.k).toFixed(3)); svg.classList.toggle("zhi", view.k >= 0.75); }
+  function fit(anim, full) {
+    var w = stage.clientWidth, h = stage.clientHeight, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    nodes.forEach(function (n) { x0 = Math.min(x0, n.x - n.r - 60); x1 = Math.max(x1, n.x + n.r + 60); y0 = Math.min(y0, n.y - n.r - 90); y1 = Math.max(y1, n.y + n.r + 70); });
+    x0 = Math.min(x0, -140); x1 = Math.max(x1, 140);
+    var k = Math.max(0.1, Math.min(1.3, Math.min(w / (x1 - x0), (h - 20) / (y1 - y0))));
+    if (w < 720 && !full) { k = Math.max(k, 0.55); goTo({ k: k, x: w / 2, y: h / 2 - 40 }, anim); return; }
+    goTo({ k: k, x: w / 2 - k * (x0 + x1) / 2, y: h / 2 - k * (y0 + y1) / 2 }, anim);
+  }
+  function goTo(t, anim) {
+    if (tween) cancelAnimationFrame(tween);
+    if (!anim || calm) { view.x = t.x; view.y = t.y; view.k = t.k; applyView(); return; }
+    var s = { x: view.x, y: view.y, k: view.k }, t0 = performance.now(), dur = 520;
+    (function step(now) { var u = Math.max(0, Math.min(1, (now - t0) / dur)); u = u * u * (3 - 2 * u); view.x = s.x + (t.x - s.x) * u; view.y = s.y + (t.y - s.y) * u; view.k = s.k * Math.pow(t.k / s.k, u); applyView(); if (u < 1) tween = requestAnimationFrame(step); })(t0);
+  }
+  function focusNode(n) {
+    var w = stage.clientWidth, h = stage.clientHeight, panelOpen = !$("#panel").hidden, wide = window.innerWidth > 720;
+    var vw = panelOpen && wide ? w - 380 : w, vh = panelOpen && !wide ? h * 0.38 : h, k = Math.max(view.k, 0.85);
+    goTo({ k: k, x: vw / 2 - n.x * k, y: vh / 2 - n.y * k }, true);
+  }
+  function toWorld(cx, cy) { var r = svg.getBoundingClientRect(); return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k }; }
+
+  // pointers: pan, pinch, drag characters
+  var ptrs = {}, mode = null, dragN = null, dragT = null, moved = 0, pinch = null, sim = 0;
+  function nodeOf(t) { var g = t.closest && t.closest(".nd"); return g ? byId[g.dataset.id] : null; }
+  svg.addEventListener("pointerdown", function (e) {
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    var ids = Object.keys(ptrs);
+    if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: view.k }; mode = "pinch"; return; }
+    moved = 0; dragN = nodeOf(e.target); var tl = e.target.closest && e.target.closest(".rlc"); dragT = tl ? tl.dataset.t : null;
+    if (dragN) { mode = "node"; } else { mode = "pan"; svg.classList.add("grab"); }
+    ptrs[e.pointerId].sx = e.clientX; ptrs[e.pointerId].sy = e.clientY;
+  });
+  svg.addEventListener("pointermove", function (e) {
+    var pr = ptrs[e.pointerId]; setEyes(e);
+    if (!pr) return;
+    var dx = e.clientX - pr.x, dy = e.clientY - pr.y; pr.x = e.clientX; pr.y = e.clientY;
+    if (mode === "pinch") {
+      var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      zoomAt(cx, cy, pinch.k * d / pinch.d); return;
+    }
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (mode === "pan") { view.x += dx; view.y += dy; applyView(); }
+    else if (mode === "node" && dragN && moved > 6) { var w = toWorld(e.clientX, e.clientY); dragN.x = w.x; dragN.y = w.y; dragN.pin = true; dragN.vx = dragN.vy = 0; kick(); }
+  });
+  function endPtr(e) {
+    var had = ptrs[e.pointerId]; delete ptrs[e.pointerId];
+    if (!had) return;
+    if (mode === "node" && moved <= 6 && dragN) { select(dragN.id, true); }
+    else if (mode === "pan" && moved <= 4 && dragT) { selectTribe(dragT); }
+    else if (mode === "pan" && moved <= 4 && !nodeOf(e.target)) { /* tap on empty space */ if (sel) clearSel(); }
+    if (!Object.keys(ptrs).length) { mode = null; dragN = null; svg.classList.remove("grab"); dragT = null; drawRegions(); }
+  }
+  svg.addEventListener("pointerup", endPtr); svg.addEventListener("pointercancel", endPtr);
+  svg.addEventListener("wheel", function (e) { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.k * Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  svg.addEventListener("dblclick", function (e) { if (!nodeOf(e.target)) fit(true, true); });
+  function zoomAt(cx, cy, k) { k = Math.max(0.08, Math.min(3.2, k)); var r = svg.getBoundingClientRect(), px = cx - r.left, py = cy - r.top; view.x = px - (px - view.x) * (k / view.k); view.y = py - (py - view.y) * (k / view.k); view.k = k; applyView(); }
+  function kick() { sim = 50; if (!kick.on) { kick.on = true; requestAnimationFrame(loop); } }
+  function loop() { if (sim > 0) { sim--; tick(0.22); } drawPositions(); if (sim > 0 || mode === "node") requestAnimationFrame(loop); else kick.on = false; }
+  var eyeRaf = 0;
+  function setEyes(e) { if (eyeRaf || calm) return; eyeRaf = requestAnimationFrame(function () { eyeRaf = 0; var r = svg.getBoundingClientRect(); svg.style.setProperty("--mx", f1(((e.clientX - r.left) / r.width - .5) * 2)); svg.style.setProperty("--my", f1(((e.clientY - r.top) / r.height - .5) * 2)); }); }
+  gReg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var g = e.target.closest && e.target.closest(".rlc"); if (g) { e.preventDefault(); selectTribe(g.dataset.t); } } });
+  gNd.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var n = nodeOf(e.target); if (n) { e.preventDefault(); select(n.id, true); } } });
+
+  // ---------- panel ----------
+  var panel = $("#panel");
+  function openPanel(html) { panel.innerHTML = '<button class="x ghost" aria-label="Close">Close</button>' + html; panel.hidden = false; $(".x", panel).onclick = clearSel; panel.scrollTop = 0; }
+  function clearSel() { sel = null; panel.hidden = true; svg.classList.remove("has-sel"); if (!q.value.trim()) { svg.classList.remove("has-hit"); nodes.forEach(function (n) { n.el.classList.remove("hit"); }); } nodes.forEach(function (n) { n.el.classList.remove("sel", "nb"); }); links.forEach(function (L) { L.el.classList.remove("on"); }); }
+  function issueURL(title, body) { return "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body); }
+  function select(id, focus) {
+    var n = byId[id]; if (!n) return; sel = n;
+    svg.classList.add("has-sel");
+    var nb = {}; links.forEach(function (L) { var on = L.a === n || L.b === n; L.el.classList.toggle("on", on); if (on) { nb[L.a.id] = 1; nb[L.b.id] = 1; } });
+    nodes.forEach(function (m) { m.el.classList.toggle("sel", m === n); m.el.classList.toggle("nb", !!nb[m.id] && m !== n); });
+    var half = n.hub ? "The center" : n.tribe === "you" ? "Yours" : n.side < 0 ? spaceName(space) + "'s half" : "Everyone's half";
+    var tr = tribesUsed.filter(function (t) { return t.id === n.tribe; })[0];
+    var h = '<h2>' + esc(n.name) + '</h2><p class="meta">' + esc(half) + (tr ? " · " + esc(tr.label) : "") + " · " + esc(KINDNAME[n.kind] || n.kind) + (n.dates ? " · " + esc(n.dates) : "") + (n.role ? " · " + esc(n.role) : "") + "</p>";
+    if (n.blurb) h += "<p>" + esc(n.blurb) + "</p>";
+    if (n.gives || n.gets) h += '<div class="gg"><div><h3>Gives</h3><p>' + esc(n.gives || "") + '</p></div><div><h3>Gets</h3><p>' + esc(n.gets || "") + "</p></div></div>";
+    var conn = links.filter(function (L) { return L.a === n || L.b === n; });
+    if (conn.length) {
+      h += "<h3>Connected</h3><div class=\"chips\">";
+      conn.forEach(function (L) { var o = L.a === n ? L.b : L.a; h += '<button class="ghost" data-go="' + esc(o.id) + '" title="' + esc(L.label || L.t) + '">' + esc(o.name) + (L.label ? " (" + esc(L.label) + ")" : "") + "</button>"; });
+      h += "</div>";
+    }
+    var acts = "";
+    if (n.href && !n.hub) acts += '<a href="' + esc(n.href) + '">Open</a>';
+    if (n.action === "install") acts += '<button data-act="install">Install the app</button>';
+    if (n.mine && !n.hub) acts += '<button class="ghost" data-act="edit">Edit</button><button class="ghost" data-act="del">Delete</button>';
+    acts += '<a class="ghost" href="' + esc(issueURL("Change for " + n.name + " (" + n.id + ")", "What should change about " + n.name + "?\n\nPage: stoly.html\nCharacter id: " + n.id + "\n\n")) + '" target="_blank" rel="noopener">Suggest a change</a>';
+    h += '<div class="acts">' + acts + "</div>";
+    if (n.src && n.src.length) { h += "<h3>Sources</h3><ul class=\"src\">"; n.src.forEach(function (s) { h += '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + "</a></li>"; }); h += "</ul>"; }
+    else if (!{ odd: 1, page: 1, idea: 1, note: 1, you: 1 }[n.kind]) h += '<p class="fine">No source listed. This is written from common knowledge, so check it before you quote it.</p>';
+    if (n.kind === "odd") h += '<p class="fine">Made up for fun. Any resemblance to a real pigeon is a coincidence.</p>';
+    if (n.tags.length) { h += '<p class="fine">Themes: ' + n.tags.map(function (t) { return esc(D.tags[t] || t); }).join(", ") + ".</p>"; }
+    openPanel(h);
+    $$("[data-go]", panel).forEach(function (b) { b.onclick = function () { select(b.dataset.go, true); }; });
+    var ib = $("[data-act=install]", panel); if (ib) ib.onclick = installHelp;
+    var eb = $("[data-act=edit]", panel); if (eb) eb.onclick = function () { openMaker(n.id); };
+    var db = $("[data-act=del]", panel); if (db) db.onclick = function () { var m = getMine().filter(function (x) { return x.id !== n.id; }); store("stolyMine", JSON.stringify(m)); clearSel(); build(space); fit(); toast("Deleted."); };
+    if (focus) focusNode(n);
+  }
+
+  // ---------- tribes ----------
+  function tribeSide(t) { return t.side < 0 ? spaceName(space) + "'s half" : t.side > 0 ? "Everyone's half" : "Yours"; }
+  function selectTribe(id) {
+    var t = tribesUsed.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    clearSel();
+    var mem = nodes.filter(function (n) { return n.tribe === id; });
+    svg.classList.add("has-hit"); nodes.forEach(function (n) { n.el.classList.toggle("hit", n.tribe === id); });
+    var cross = {}; links.forEach(function (L) { var a = L.a.tribe === id, b = L.b.tribe === id; if (a !== b) { var o = a ? L.b : L.a; if (o.tribe !== "hub") cross[o.tribe] = (cross[o.tribe] || 0) + 1; } });
+    var top = Object.keys(cross).sort(function (a, b) { return cross[b] - cross[a]; }).slice(0, 3).map(function (k) { var tt = tribesUsed.filter(function (x) { return x.id === k; })[0]; return tt ? tt.label : null; }).filter(Boolean);
+    var h = "<h2>" + esc(t.label) + '</h2><p class="meta">' + esc(tribeSide(t)) + " · " + mem.length + (mem.length === 1 ? " character" : " characters") + "</p>";
+    if (t.note) h += "<p>" + esc(t.note) + "</p>";
+    if (top.length) h += '<p class="fine">Most connected to: ' + esc(top.join(", ")) + ".</p>";
+    h += '<h3>Members</h3><div class="chips">' + mem.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (n) { return '<button class="ghost" data-go="' + esc(n.id) + '">' + esc(n.name) + "</button>"; }).join("") + "</div>";
+    h += '<p class="fine">Every tribe gives something and gets something. Half and half.</p><div class="acts"><button class="ghost" data-act="all">All tribes</button><button data-act="u">Unite</button></div>';
+    openPanel(h);
+    $$("[data-go]", panel).forEach(function (b) { b.onclick = function () { select(b.dataset.go, true); }; });
+    $("[data-act=all]", panel).onclick = tribeList;
+    $("[data-act=u]", panel).onclick = function () { setUnited(true); };
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; mem.forEach(function (n) { x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r); y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r); });
+    var w = stage.clientWidth, hh = stage.clientHeight, wide = window.innerWidth > 720, vw = wide ? w - 380 : w, vh = wide ? hh : hh * 0.38;
+    var k = Math.max(0.15, Math.min(1.2, Math.min(vw / (x1 - x0 + 200), vh / (y1 - y0 + 220))));
+    goTo({ k: k, x: vw / 2 - k * (x0 + x1) / 2, y: vh / 2 - k * (y0 + y1) / 2 }, true);
+  }
+  function tribeList() {
+    clearSel();
+    var h = "<h2>Tribes</h2><p>A tribe is a group that gives something and gets something. Tap one to see who is in it. The point is to unite.</p>";
+    [[-1, spaceName(space) + "'s half"], [1, "Everyone's half"], [0, "Yours"]].forEach(function (pair) {
+      var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
+      h += "<h3>" + esc(pair[1]) + '</h3><div class="chips">' + ts.map(function (t) { return '<button class="ghost" data-t="' + esc(t.id) + '">' + esc(t.label) + " (" + t.n + ")</button>"; }).join("") + "</div>";
+    });
+    h += '<div class="acts"><button data-act="u">' + (united ? "Back to tribes" : "Unite them") + "</button></div>";
+    openPanel(h);
+    $("[data-act=u]", panel).onclick = function () { setUnited(!united); };
+    $$("[data-t]", panel).forEach(function (b) { b.onclick = function () { selectTribe(b.dataset.t); }; });
+  }
+  $("#bTribes").onclick = tribeList;
+  function setUnited(v) { united = v; $("#map").classList.toggle("united", v); $("#bUnite").setAttribute("aria-pressed", v ? "true" : "false"); clearSel(); build(space); fit(true); toast(v ? "One map. Tribes together." : "Back to tribes."); }
+  $("#bUnite").onclick = function () { setUnited(!united); };
+
+  // ---------- search ----------
+  var q = $("#q");
+  q.addEventListener("input", function () {
+    var v = q.value.trim().toLowerCase();
+    if (!v) { hits = null; svg.classList.remove("has-hit"); nodes.forEach(function (n) { n.el.classList.remove("hit"); }); links.forEach(function (L) { L.el.classList.remove("on"); }); return; }
+    hits = nodes.filter(function (n) { return (n.name + " " + (n.blurb || "") + " " + n.tags.join(" ")).toLowerCase().indexOf(v) >= 0; });
+    svg.classList.add("has-hit"); nodes.forEach(function (n) { n.el.classList.toggle("hit", hits.indexOf(n) >= 0); });
+  });
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter" && hits && hits.length) { select(hits[0].id, true); } if (e.key === "Escape") { q.value = ""; q.dispatchEvent(new Event("input")); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); q.focus(); } if (e.key === "Escape" && sel && !$("dialog[open]")) clearSel(); });
+
+  // ---------- spark: a surprising connection ----------
+  var sparkEl = null, lastSpark = [];
+  function spark() {
+    var linked = {}; links.forEach(function (L) { linked[L.a.id + "|" + L.b.id] = linked[L.b.id + "|" + L.a.id] = 1; });
+    var c = [];
+    for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+      var a = nodes[i], b = nodes[j]; if (a.hub || b.hub || a.tribe === b.tribe || a.kind === "note" || b.kind === "note" || linked[a.id + "|" + b.id]) continue;
+      var sh = a.tags.filter(function (t) { return b.tags.indexOf(t) >= 0; }); if (sh.length) c.push([a, b, sh[Math.floor(Math.random() * sh.length)], (a.side !== b.side ? 2 : 1) + (a.kind !== b.kind ? 1 : 0)]);
+    }
+    if (!c.length) { toast("Nothing new to connect yet. Add a few more characters."); return; }
+    c.sort(function () { return Math.random() - .5; }); c.sort(function (x, y) { return y[3] - x[3] + (Math.random() - .5) * 2; });
+    var pick = c[0], a = pick[0], b = pick[1], tag = D.tags[pick[2]] || pick[2];
+    clearSel(); if (sparkEl && sparkEl.parentNode) sparkEl.parentNode.removeChild(sparkEl);
+    var L = { a: a, b: b, t: "spk" }; sparkEl = mk("path", { "class": "lk spk on", d: curve(L) }); gLk.appendChild(sparkEl);
+    svg.classList.add("has-sel"); nodes.forEach(function (m) { m.el.classList.toggle("sel", m === a || m === b); m.el.classList.remove("nb"); });
+    lastSpark = [a, b];
+    var w = stage.clientWidth, h = stage.clientHeight, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, span = Math.max(Math.abs(a.x - b.x) + 300, Math.abs(a.y - b.y) + 300), k = Math.max(0.2, Math.min(1.1, Math.min((window.innerWidth > 720 ? w - 380 : w) / span, h * (window.innerWidth > 720 ? 1 : 0.5) / span)));
+    openPanel('<h2>A new connection</h2><p class="meta">' + esc(a.name) + " and " + esc(b.name) + "</p><p>Both are about <b>" + esc(tag) + "</b>.</p>" +
+      "<p>" + esc(a.name) + " gives " + esc((a.gives || "something").toLowerCase()) + ". " + esc(b.name) + " gets " + esc((b.gets || "something").toLowerCase()) + ".</p>" +
+      "<p><b>Try this:</b> what would " + esc(a.name) + " teach " + esc(b.name) + "?</p>" +
+      '<div class="acts"><button data-act="keep">Keep this link</button><button class="ghost" data-act="again">Another</button></div><p class="fine">Kept links stay in this browser. Suggest it for everyone with the link below the character panels.</p>');
+    $("[data-act=again]", panel).onclick = spark;
+    $("[data-act=keep]", panel).onclick = function () { var kk = getKept(); kk.push({ a: a.id, b: b.id }); store("stolyLinks", JSON.stringify(kk)); build(space); fit(); toast("Link kept."); };
+    goTo({ k: k, x: (window.innerWidth > 720 ? (w - 380) : w) / 2 - mx * k, y: (window.innerWidth > 720 ? h : h * 0.5) / 2 - my * k }, true);
+  }
+
+  // ---------- maker ----------
+  var maker = $("#maker"), editing = null;
+  function fillMakerOptions() {
+    $("#mk-role").innerHTML = Object.keys(ROLES).map(function (r) { return "<option>" + esc(r) + "</option>"; }).join("");
+    $("#mk-acc").innerHTML = ACCNAME.map(function (a, i) { return '<option value="' + i + '">' + esc(a) + "</option>"; }).join("");
+    $("#mk-names").innerHTML = nodes.filter(function (n) { return !n.hub; }).map(function (n) { return '<option value="' + esc(n.name) + '">'; }).join("");
+  }
+  function lookFromForm() { return { shape: +$("#mk-shape").value, eyes: +$("#mk-eyes").value, mouth: +$("#mk-mouth").value, acc: +$("#mk-acc").value, spots: +$("#mk-spots").value }; }
+  function previewMaker() {
+    var n = { id: "preview", name: $("#mk-name").value || "You", kind: "you", side: -1, hub: false, tags: [], look: lookFromForm() };
+    $("#mk-prev").innerHTML = '<g class="me"><g class="sw">' + charSVG(n, 46) + "</g></g>";
+  }
+  ["#mk-name", "#mk-shape", "#mk-eyes", "#mk-mouth", "#mk-acc", "#mk-spots"].forEach(function (s) { $(s).addEventListener("input", previewMaker); $(s).addEventListener("change", previewMaker); });
+  function openMaker(id) {
+    fillMakerOptions(); editing = null;
+    var m = id ? getMine().filter(function (x) { return x.id === id; })[0] : null;
+    if (m) { editing = m.id; $("#mk-name").value = m.name; $("#mk-role").value = m.role || "Spark"; $("#mk-gives").value = m.gives || ""; $("#mk-gets").value = m.gets || ""; $("#mk-blurb").value = m.blurb || ""; var lk = m.look || {}; $("#mk-shape").value = lk.shape || 42; $("#mk-eyes").value = lk.eyes || 2; $("#mk-mouth").value = lk.mouth || 0; $("#mk-acc").value = lk.acc != null ? lk.acc : 4; $("#mk-spots").value = lk.spots || 0; $("#mk-link").value = (m.links || []).map(function (i) { return byId[i] ? byId[i].name : ""; }).filter(Boolean).join(", "); $("#mk-pin").checked = !!m.pin; }
+    else { $("#mk-name").value = ""; $("#mk-gives").value = ""; $("#mk-gets").value = ""; $("#mk-blurb").value = ""; $("#mk-link").value = ""; $("#mk-role").selectedIndex = 0; randomLook(); $("#mk-pin").checked = BASE.indexOf(space) < 0; }
+    $("#mk-pinl").textContent = "Put it in " + spaceName(space) + "'s half (only in this space)";
+    previewMaker(); maker.showModal(); $("#mk-name").focus();
+  }
+  function randomLook() { $("#mk-shape").value = 1 + Math.floor(Math.random() * 200); $("#mk-eyes").value = 1 + Math.floor(Math.random() * 3); $("#mk-mouth").value = Math.floor(Math.random() * MOUTHS); $("#mk-acc").value = Math.floor(Math.random() * ACC.length); $("#mk-spots").value = Math.floor(Math.random() * 4); }
+  $("#mk-rand").onclick = function () { randomLook(); previewMaker(); };
+  $("#mk-cancel").onclick = function () { maker.close(); };
+  function readForm() {
+    var name = $("#mk-name").value.trim(); if (!name) { $("#mk-name").focus(); return null; }
+    var role = $("#mk-role").value, byName = {}; nodes.forEach(function (n) { byName[n.name.toLowerCase()] = n.id; });
+    var links2 = $("#mk-link").value.split(",").map(function (s) { return byName[s.trim().toLowerCase()]; }).filter(Boolean);
+    var pin = $("#mk-pin").checked;
+    return { id: editing || ("m-" + slug(name) + "-" + (hash(name + Date.now()) % 9999)), name: name, kind: "you", tribe: pin ? "yours" : "you", role: role, blurb: $("#mk-blurb").value.trim() || (ROLES[role] || ""), gives: $("#mk-gives").value.trim(), gets: $("#mk-gets").value.trim(), tags: ["community"], look: lookFromForm(), links: links2, space: pin ? space : undefined, pin: pin };
+  }
+  $("#mk-save").onclick = function (e) {
+    e.preventDefault(); var m = readForm(); if (!m) return;
+    var all = getMine().filter(function (x) { return x.id !== m.id; }); all.push(m); store("stolyMine", JSON.stringify(all));
+    maker.close(); build(space); fit(); select(m.id, true); toast("Saved in this browser.");
+  };
+  $("#mk-share").onclick = function () {
+    var m = readForm(); if (!m) return; m.id = "m-" + slug(m.name);
+    var url = location.origin + location.pathname + "#c=" + btoa(unescape(encodeURIComponent(JSON.stringify(m))));
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast("Link copied."); }, function () { prompt("Copy this link", url); }); } else { prompt("Copy this link", url); }
+  };
+  $("#mk-send").onclick = function () {
+    var m = readForm(); if (!m) return; var j = JSON.stringify({ id: m.id.replace(/-\d+$/, ""), name: m.name, tribe: "odd or another tribe", kind: "you", blurb: m.blurb, gives: m.gives, gets: m.gets, tags: [], look: m.look });
+    window.open(issueURL("New character: " + m.name, "I'd like to add this character to the shared map.\n\n```json\n" + j + "\n```\n\nSource or reason (if it is a real person, company or place):\n"), "_blank", "noopener");
+  };
+  $("#bMake").onclick = function () { openMaker(); };
+  if (shared) {
+    setTimeout(function () {
+      var t = $("#toast"); t.innerHTML = "Add the character " + esc(shared.name || "this one") + " to your map? <button id=\"tyes\">Add</button> <button id=\"tno\">No</button>"; t.classList.add("on");
+      $("#tno").onclick = function () { t.classList.remove("on"); history.replaceState(null, "", location.pathname + "#" + curSpace()); };
+      $("#tyes").onclick = function () { var all = getMine().filter(function (x) { return x.id !== shared.id; }); shared.tribe = "you"; shared.space = undefined; shared.pin = false; all.push(shared); store("stolyMine", JSON.stringify(all)); t.classList.remove("on"); history.replaceState(null, "", location.pathname + "#" + curSpace()); build(curSpace()); fit(); select(shared.id, true); };
+    }, 500);
+  }
+
+  // ---------- spaces dialog, list view, help ----------
+  var dlg = $("#spaces");
+  $("#bSpaces").onclick = function () {
+    var all = BASE.map(function (i) { return { id: i, name: i }; }).concat(getSpaces());
+    $("#spList").innerHTML = all.map(function (s) { return '<button class="' + (s.id === space ? "" : "ghost") + '" data-sp="' + esc(s.id) + '">' + esc(s.name) + "</button>"; }).join("");
+    $$("[data-sp]", dlg).forEach(function (b) { b.onclick = function () { dlg.close(); go(b.dataset.sp); }; });
+    dlg.showModal();
+  };
+  $("#sp-close").onclick = function () { dlg.close(); };
+  $("#sp-make").onclick = function (e) {
+    e.preventDefault(); var name = $("#sp-name").value.trim(); if (!name) { $("#sp-name").focus(); return; }
+    var id = slug(name), all = getSpaces(); if (BASE.indexOf(id) < 0 && !all.some(function (s) { return s.id === id; })) { all.push({ id: id, name: name }); store("stolySpaces", JSON.stringify(all)); }
+    $("#sp-name").value = ""; dlg.close(); go(id);
+  };
+  function go(id) { if (location.hash.replace(/^#/, "") === id) { build(id); fit(); } else { location.hash = id; } }
+  window.addEventListener("hashchange", function () { var s = curSpace(); if (s !== space) { build(s); fit(); } });
+
+  var listMode = false;
+  $("#bView").onclick = function () {
+    listMode = !listMode; $("#bView").setAttribute("aria-pressed", listMode); $("#bView").textContent = listMode ? "Map view" : "List view";
+    $("#list").hidden = !listMode; $("#stage").style.display = listMode ? "none" : "";
+    if (listMode) renderList(); else { applyView(); fit(); }
+  };
+  function renderList() {
+    var h = "<h1 style=\"margin:4px 0\">" + esc(spaceName(space)) + " and everyone</h1><p class=\"fine\">The same map as a plain list. Half theirs, half everyone's.</p>";
+    [[-1, spaceName(space) + "'s half"], [0, "Yours"], [1, "Everyone's half"]].forEach(function (pair) {
+      var ts = tribesUsed.filter(function (t) { return t.side === pair[0]; }); if (!ts.length) return;
+      h += "<h2>" + esc(pair[1]) + "</h2>";
+      ts.forEach(function (t) {
+        h += "<h3>" + esc(t.label) + "</h3><ul>";
+        nodes.filter(function (n) { return n.tribe === t.id; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (n) { h += '<li><button class="ghost" data-id="' + esc(n.id) + '">' + esc(n.name) + "</button><span class=\"fine\">" + esc(n.blurb || "") + "</span></li>"; });
+        h += "</ul>";
+      });
+    });
+    $("#list").innerHTML = h;
+    $$("#list button").forEach(function (b) { b.onclick = function () { $("#bView").click(); setTimeout(function () { select(b.dataset.id, true); }, 50); }; });
+  }
+  $("#bFit").onclick = function () { fit(true, true); };
+  $("#bSpark").onclick = spark;
+  $("#bHelp").onclick = function () {
+    openPanel('<h2>Make it better</h2><p>This map belongs to everyone who adds to it. You do not need an account to look around, play with it or make a character.</p>' +
+      "<h3>Three easy ways to help</h3><ol class=\"src\" style=\"font-size:1rem\"><li><b>Make a character</b>, then choose Send to the shared map. It opens a ready-made note on GitHub.</li><li><b>Fix or add a line</b> in the data file. Anyone with a GitHub account can propose a change.</li><li><b>Tell us what felt confusing.</b> Plain words are perfect.</li></ol>" +
+      '<div class="acts"><a href="' + esc(issueURL("An idea for the map", "What would make this better?\n\n")) + '" target="_blank" rel="noopener">Share an idea</a><a class="ghost" href="https://github.com/' + REPO + '/edit/main/stoly-data.js" target="_blank" rel="noopener">Edit the data</a><button class="ghost" data-act="mk">Make a character</button></div>' +
+      '<p class="fine">Be kind, keep it short, add a source for real people and companies, and leave out private details about anyone who is not famous.</p>' +
+      '<p class="fine">Nobody has to verify an email to join in. Browsing, making and sharing characters need nothing from you.</p>');
+    $("[data-act=mk]", panel).onclick = function () { openMaker(); };
+  };
+  var toastT; function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+
+  // ---------- painted sky ----------
+  var sky = $("#sky"), stars = $("#stars"), sctx = sky.getContext("2d"), tctx = stars.getContext("2d"), DPR = Math.min(2, window.devicePixelRatio || 1);
+  var strokes = [], dust = [], paintAt = 0, paintRaf = 0;
+  function vnoise(x, y) { var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; function h(a, b) { return (hash(a + "," + b) % 1000) / 1000; } var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v; }
+  function cols() { var cs = getComputedStyle(root); return { bg: cs.getPropertyValue("--bg").trim() || "#ffcb05", ink: cs.getPropertyValue("--ink").trim() || "#00274c" }; }
+  function sizeSky() {
+    var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    [sky, stars].forEach(function (c) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); c.style.width = w + "px"; c.style.height = h + "px"; });
+    var R = rng("sky" + w + "x" + h); strokes = []; var count = Math.round(w * h / 2400);
+    for (var i = 0; i < count; i++) {
+      var x = R() * w, y = R() * h, pts = [[x, y]], steps = 10 + Math.floor(R() * 22);
+      for (var s = 0; s < steps; s++) { var a = vnoise(x * 0.005, y * 0.005) * Math.PI * 4 + (R() - .5) * 0.1; x += Math.cos(a) * 5; y += Math.sin(a) * 5; pts.push([x, y]); }
+      strokes.push(pts);
+    }
+    dust = []; var D2 = Math.round(w * h / 5200);
+    for (var j = 0; j < D2; j++) dust.push({ x: R() * w, y: R() * h, s: 0.5 + R() * R() * 2.3, p: R() * 6.28, v: 0.6 + R() * 1.6 });
+    paintSky(false);
+  }
+  function paintSky(instant) {
+    var c = cols(), w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
+    cancelAnimationFrame(paintRaf);
+    var total = strokes.length, done = (instant || calm) ? total : 0;
+    function draw(from, to) { sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.strokeStyle = c.ink; sctx.lineWidth = 0.9; sctx.lineCap = "round"; for (var i = from; i < to; i++) { var p = strokes[i]; sctx.beginPath(); sctx.moveTo(p[0][0], p[0][1]); for (var k = 1; k < p.length; k++) sctx.lineTo(p[k][0], p[k][1]); sctx.stroke(); } }
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, sky.width, sky.height);
+    if (done) { draw(0, total); return; }
+    (function step() { var to = Math.min(total, done + Math.ceil(total / 70)); draw(done, to); done = to; if (done < total) paintRaf = requestAnimationFrame(step); })();
+  }
+  var t0 = performance.now(), starRaf = 0;
+  function twinkle(now) {
+    if (document.hidden) { starRaf = requestAnimationFrame(twinkle); return; }
+    var c = cols(), t = (now - t0) / 1000; tctx.setTransform(DPR, 0, 0, DPR, 0, 0); tctx.clearRect(0, 0, stage.clientWidth, stage.clientHeight); tctx.fillStyle = c.ink; tctx.strokeStyle = c.ink; tctx.lineWidth = 1;
+    for (var i = 0; i < dust.length; i++) {
+      var d = dust[i], z = calm ? 1 : (0.55 + 0.45 * Math.sin(t * d.v + d.p)), r = d.s * z;
+      if (d.s > 1.7) { tctx.beginPath(); tctx.moveTo(d.x - r * 2.2, d.y); tctx.lineTo(d.x + r * 2.2, d.y); tctx.moveTo(d.x, d.y - r * 2.2); tctx.lineTo(d.x, d.y + r * 2.2); tctx.stroke(); }
+      tctx.beginPath(); tctx.arc(d.x, d.y, Math.max(0.5, r * 0.6), 0, 6.283); tctx.fill();
+    }
+    if (calm) { starRaf = 0; return; }
+    starRaf = requestAnimationFrame(twinkle);
+  }
+  function startStars() { cancelAnimationFrame(starRaf); starRaf = requestAnimationFrame(twinkle); }
+  $("#bCalm").addEventListener("click", function () { paintSky(true); startStars(); });
+  var rs; window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(function () { sizeSky(); if (!listMode) { fit(); } }, 150); });
+
+  // ---------- go ----------
+  var first = curSpace();
+  build(first);
+  sizeSky(); fit(false); applyView(); startStars();
+  if (shared) history.replaceState(null, "", location.pathname + "#" + first);
+})();
+</script>
+</body>
+</html>

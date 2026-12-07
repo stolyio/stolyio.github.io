@@ -1,28 +1,19 @@
 {
-  "name": "IdeaHub",
-  "short_name": "IdeaHub",
-  "description": "Ideas, games and notes.",
-  "start_url": "./",
+  "name": "Stoly",
+  "short_name": "Stoly",
+  "description": "One living map of characters. Half mine, half everyone's.",
+  "start_url": "./stoly.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffcb05",
   "theme_color": "#00274c",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Make a character", "short_name": "Make", "url": "./stoly.html" },
+    { "name": "Home", "short_name": "Home", "url": "./index.html" }
   ]
 }
