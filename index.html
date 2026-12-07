@@ -191,7 +191,8 @@
     ems:      { label: "EMS",        c: "#c4453c" },
     research: { label: "Research",   c: "#7b5cc4" },
     soccer:   { label: "Soccer",     c: "#2f9a5d" },
-    saved:    { label: "Saved",      c: "#2b8a8a" }
+    saved:    { label: "Saved",      c: "#2b8a8a" },
+    log:      { label: "Log",        c: "#c2578a" }
   };
 
   // Each topic becomes a page at stolyio.github.io/#slug
@@ -201,9 +202,19 @@
       blurb: "Who I am and what this site is.",
       body: [
         "Hey, I'm Mike Stolmeier. I'm a student at the University of Michigan, an EMT, and part of a neuroscience lab. When I'm not doing one of those, I'm probably around a soccer field.",
-        "This site is a small home for all of it. Each topic is a short page about one part of what I'm up to."
+        "This site is a small home for all of it. Each topic is a short page about one part of what I'm up to.",
+        "The goal is to learn from each other and form a community."
       ],
       facts: ["Based in Ann Arbor, Michigan", "Student at the University of Michigan", "EMT", "Neuroscience lab member", "Club soccer team manager"]
+    },
+    {
+      slug: "goal", area: "front", title: "Why stoly.io exists",
+      blurb: "The goal is to learn from each other and form a community.",
+      body: [
+        "The goal of stoly.io is to learn from each other and form a community.",
+        "Until there's a way for people to join in, it starts with me sharing what I'm learning and saving here."
+      ],
+      facts: ["Goal: learn from each other", "Goal: form a community"]
     },
     {
       slug: "school", area: "school", title: "School at Michigan",
@@ -245,6 +256,43 @@
       area: "saved", title: "How I use Obsidian",
       blurb: "Steph Ango on how he runs his vault. Where the clean reading pages here come from.",
       href: "https://stephango.com/vault"
+    },
+
+    // Log. Newest first. Everything I send Claude lands here or in a topic above.
+    {
+      slug: "log-goal", area: "log", date: "Dec 7, 2026",
+      title: "Goal: learn from each other and form a community",
+      blurb: "Why the site exists.",
+      body: [
+        "The goal is to learn from each other and form a community. I added a Goal page to the front desk so it's the first thing anyone can read about the site."
+      ]
+    },
+    {
+      slug: "log-rule", area: "log", date: "Dec 7, 2026",
+      title: "Standing rule: everything goes on stoly.io",
+      blurb: "Whatever I send Claude gets added to this site.",
+      body: [
+        "Anything I send Claude gets added to this site, whatever the message is. Claude decides how to read each one and where it fits.",
+        "Links go under Saved. Updates about my life go on the topic pages. Rules and decisions like this one go in the log."
+      ]
+    },
+    {
+      slug: "log-mix", area: "log", date: "Dec 7, 2026",
+      title: "Mixed it all into one site",
+      blurb: "Combined the community layout with the reading page style.",
+      body: [
+        "I sent Claude three pages and said to mix everything into one thing. The homepage borrows the sidebar and topic list from the Sketch Your Mind community. The topic pages borrow the clean reading style from Steph Ango's vault page."
+      ],
+      facts: ["Layout: Sketch Your Mind community", "Reading pages: Steph Ango's vault page"]
+    },
+    {
+      slug: "log-live", area: "log", date: "Dec 7, 2026",
+      title: "stoly.io goes live",
+      blurb: "First version published on GitHub Pages.",
+      body: [
+        "The first version of the site went live on GitHub Pages. No domain was bought, so the address is stolyio.github.io for now."
+      ],
+      facts: ["Host: GitHub Pages", "Cost: free"]
     }
   ];
   // ---------------------------------------------------------------------------
@@ -255,7 +303,8 @@
     ems:      '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
     research: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.6 8.2l3.2 8M16.6 7.8l-3.6 8.4M8 7h8"/>',
     soccer:   '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4L12 8z"/><path d="M12 3v5M20 10l-4.5.5M17.5 19l-3.3-4.5M6.5 19l3.3-4.5M4 10l4.5.5"/>',
-    saved:    '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
+    saved:    '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+    log:      '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h6"/>'
   };
   var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
@@ -282,6 +331,7 @@
     var h = '<aside class="side"><a class="sn on" href="#">Topics</a>';
     h += '<div class="grp">Front desk</div>';
     h += '<a class="sn" href="#about" style="--c:' + AREAS.front.c + '"><i class="sq"></i>About</a>';
+    h += '<a class="sn" href="#goal" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Goal</a>';
     h += '<div class="grp">Areas</div>';
     ["school", "ems", "research", "soccer"].forEach(function (k) {
       var t = TOPICS.filter(function (x) { return x.area === k; })[0];
@@ -289,6 +339,7 @@
     });
     h += '<div class="grp">Library</div>';
     h += '<a class="sn" href="#saved" style="--c:' + AREAS.saved.c + '"><i class="sq"></i>Saved</a>';
+    h += '<a class="sn" href="#log" style="--c:' + AREAS.log.c + '"><i class="sq"></i>Log</a>';
     return h + "</aside>";
   }
 
@@ -305,13 +356,13 @@
       var ext = !!t.href;
       var link = ext ? 'class="row ext" href="' + esc(t.href) + '" target="_blank" rel="noopener"' : 'class="row" href="#' + t.slug + '"';
       return '<li><a ' + link + ' style="--c:' + a.c + '">' + tile(t.area) +
-        '<span class="txt"><span class="ttl">' + esc(t.title) + '</span><span class="bl">' + esc(t.blurb) + "</span></span>" +
+        '<span class="txt"><span class="ttl">' + esc(t.title) + '</span><span class="bl">' + esc((t.date ? t.date + " · " : "") + t.blurb) + "</span></span>" +
         '<span class="chip"><i></i>' + esc(a.label) + "</span></a></li>";
     }).join("");
   }
 
   function tabsHtml() {
-    var keys = ["all", "school", "ems", "research", "soccer", "saved"];
+    var keys = ["all", "school", "ems", "research", "soccer", "saved", "log"];
     return keys.map(function (k) {
       var label = k === "all" ? "All" : AREAS[k].label;
       return '<button type="button" data-k="' + k + '" class="' + (state.area === k ? "on" : "") + '">' + esc(label) + "</button>";
@@ -325,7 +376,7 @@
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
       '<section><h1>Welcome to stoly.io</h1>' +
-      '<p class="lead">I\'m Mike. This is where I keep track of school, EMS, research, soccer, and anything else worth saving.</p>' +
+      '<p class="lead">I\'m Mike. This is a place to learn from each other and form a community. I keep track of school, EMS, research, soccer, and anything else worth saving here.</p>' +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
       '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";
@@ -354,9 +405,11 @@
     document.title = t.title + " | stoly.io";
 
     var h = '<article class="in read"><h1>' + esc(t.title) + "</h1>";
-    h += '<p class="meta" style="--c:' + a.c + '"><span class="chip"><i></i>' + esc(a.label) + "</span></p>";
+    h += '<p class="meta" style="--c:' + a.c + '"><span class="chip"><i></i>' + esc(a.label + (t.date ? " · " + t.date : "")) + "</span></p>";
     t.body.forEach(function (p) { h += "<p>" + esc(p) + "</p>"; });
-    h += "<h2>Quick facts</h2><ul>" + t.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    if (t.facts && t.facts.length) {
+      h += "<h2>Quick facts</h2><ul>" + t.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    }
 
     if (t.slug === "about") {
       var shown = LINKS.filter(function (l) { return l.href; });
@@ -374,7 +427,7 @@
   function route() {
     var slug = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
     var t = find(slug);
-    if (slug === "saved") state.area = "saved";
+    if (slug === "saved" || slug === "log") state.area = slug;
     else if (!slug) state.area = "all";
     if (t) renderTopic(t); else renderHome();
     window.scrollTo(0, 0);
