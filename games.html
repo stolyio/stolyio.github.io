@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Room | IdeaHub</title>
+<meta name="description" content="Mini games on IdeaHub: a mini crossword, a shape memory game, and a reaction test.">
+<meta name="theme-color" content="#fffcf0">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #fffcf0; --ink: #1c1b1a; --muted: #6f6e69; --rule: #e6e4d9; --soft: #f2f0e5;
+    --maize: #ffcb05; --blue: #00274c; --bluetxt: #00274c;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] { --bg: #100f0f; --ink: #cecdc3; --muted: #878580; --rule: #282726; --soft: #1c1b1a; --bluetxt: #8fb3e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  body::before { content: ""; display: block; height: 8px; background: linear-gradient(var(--blue) 0 5px, var(--maize) 5px 8px); }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 18px calc(40px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.7rem; margin: 6px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .sub { color: var(--muted); margin: 0 0 8px; }
+  a { color: var(--bluetxt); }
+  .mark { font-weight: 800; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 2px; }
+  .mark .i { color: var(--bluetxt); }
+  .mark .h { background: var(--blue); color: var(--maize); border-radius: 8px; padding: 0 7px; margin-left: 2px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 2px solid var(--blue); background: var(--maize); color: var(--blue); padding: 6px 14px; font-weight: 600; }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .msg { color: var(--muted); min-height: 1.5em; margin: 8px 0 0; }
+  .msg.ok { color: var(--bluetxt); font-weight: 600; }
+
+  /* crossword */
+  .xw { display: grid; grid-template-columns: repeat(5, 54px); gap: 3px; margin: 12px 0; width: max-content; }
+  .xw .c { position: relative; width: 54px; height: 54px; }
+  .xw .c.k { background: var(--blue); border-radius: 4px; }
+  .xw input { width: 100%; height: 100%; border: 2px solid var(--rule); border-radius: 4px; background: var(--soft); color: var(--ink);
+    font: 700 1.5rem var(--sans); text-align: center; text-transform: uppercase; padding: 8px 0 0; }
+  .xw input:focus { outline: 3px solid var(--maize); border-color: var(--blue); }
+  .xw input.ok { background: var(--maize); color: var(--blue); border-color: var(--blue); }
+  .xw input.bad { border-color: #c4453c; }
+  .xw .n { position: absolute; top: 2px; left: 5px; font-size: 0.68rem; color: var(--muted); pointer-events: none; }
+  .clues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; font-size: 0.95rem; }
+  .clues h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 4px; }
+  .clues p { margin: 0 0 4px; }
+
+  /* memory */
+  .mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+  .card { aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--blue); background: var(--blue); display: grid; place-items: center; padding: 0; }
+  .card::before { content: ""; width: 22%; height: 22%; background: var(--maize); transform: rotate(45deg); }
+  .card.up, .card.done { background: var(--soft); border-color: var(--rule); }
+  .card.up::before, .card.done::before { display: none; }
+  .card.done { opacity: 0.55; }
+  .sh { width: 54%; height: 54%; background: var(--c); }
+  .sh.circle { border-radius: 50%; }
+  .sh.tri { clip-path: polygon(50% 4%, 96% 92%, 4% 92%); }
+  .sh.dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .sh.hex { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+  .sh.ring { border-radius: 50%; background: radial-gradient(circle, var(--soft) 0 36%, var(--c) 38%); }
+  .sh.sq { border-radius: 6px; }
+
+  /* reaction */
+  .react { display: grid; place-items: center; height: 150px; border-radius: 14px; border: 2px solid var(--blue); background: var(--soft);
+    color: var(--ink); font-weight: 700; font-size: 1.2rem; width: 100%; padding: 0; }
+  .react.wait { background: var(--blue); color: var(--maize); }
+  .react.go { background: var(--maize); color: var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <a class="mark" href="./" aria-label="IdeaHub home"><span class="i">Idea</span><span class="h">Hub</span></a>
+  <h1>Game Room</h1>
+  <p class="sub">Small games, made here. Pictures first, words second. Also try <a href="play.html">Stoly Catch</a>. <a href="./">Back to the hub</a>.</p>
+
+  <h2>Mini crossword</h2>
+  <p class="sub">Five letters wide. Type in the squares.</p>
+  <div class="xw" id="xw"></div>
+  <div class="clues">
+    <div><h3>Across</h3>
+      <p>1. What Stoly is built around</p>
+      <p>4. Sung drama on a big stage</p>
+      <p>5. Precisely right</p></div>
+    <div><h3>Down</h3>
+      <p>1. Gave off light</p>
+      <p>2. Last Greek letter</p>
+      <p>3. Makes bread rise</p></div>
+  </div>
+  <div class="bar"><button id="xcheck">Check</button><button class="ghost" id="xreveal">Reveal</button><button class="ghost" id="xclear">Clear</button></div>
+  <p class="msg" id="xmsg"></p>
+
+  <h2>Shape match</h2>
+  <p class="sub">Flip two cards. Find the six pairs in as few moves as you can.</p>
+  <div class="mem" id="mem"></div>
+  <div class="bar"><button id="mnew">New game</button><span>Moves <b id="mmoves">0</b></span><span>Best <b id="mbest">-</b></span></div>
+  <p class="msg" id="mmsg"></p>
+
+  <h2>Maize flash</h2>
+  <p class="sub">Wait for the blue to turn maize, then tap. Too early and you start over.</p>
+  <button class="react" id="react">Tap to start</button>
+  <p class="msg" id="rmsg"></p>
+</main>
+<script>
+(function () {
+  var root = document.documentElement, t = "";
+  try { t = localStorage.getItem("theme") || ""; } catch (e) {}
+  if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+  if (t) root.setAttribute("data-theme", t);
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- mini crossword ---------- */
+  var SOL = ["STORY", "H#M#E", "OPERA", "N#G#S", "EXACT"];
+  var NUMS = { "0,0": 1, "0,2": 2, "0,4": 3, "2,0": 4, "4,0": 5 };
+  var xw = $("xw"), cells = [];
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) {
+    var d = document.createElement("div"); d.className = "c";
+    if (SOL[r][c] === "#") { d.className += " k"; xw.appendChild(d); continue; }
+    var inp = document.createElement("input");
+    inp.maxLength = 1; inp.autocomplete = "off"; inp.autocapitalize = "characters"; inp.spellcheck = false;
+    inp.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1));
+    inp.dataset.r = r; inp.dataset.c = c;
+    d.appendChild(inp);
+    if (NUMS[r + "," + c]) { var n = document.createElement("span"); n.className = "n"; n.textContent = NUMS[r + "," + c]; d.appendChild(n); }
+    xw.appendChild(d); cells.push(inp);
+  }
+  cells.forEach(function (inp, i) {
+    inp.addEventListener("input", function () {
+      inp.value = inp.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(-1);
+      inp.className = "";
+      if (inp.value && cells[i + 1]) cells[i + 1].focus();
+    });
+    inp.addEventListener("keydown", function (e) {
+      var r = +inp.dataset.r, c = +inp.dataset.c, to = null;
+      function find(rr, cc) { return cells.filter(function (x) { return +x.dataset.r === rr && +x.dataset.c === cc; })[0]; }
+      if (e.key === "ArrowRight") to = find(r, c + 1);
+      else if (e.key === "ArrowLeft") to = find(r, c - 1);
+      else if (e.key === "ArrowDown") to = find(r + 1, c);
+      else if (e.key === "ArrowUp") to = find(r - 1, c);
+      else if (e.key === "Backspace" && !inp.value && cells[i - 1]) to = cells[i - 1];
+      if (to) { e.preventDefault(); to.focus(); }
+    });
+  });
+  $("xcheck").addEventListener("click", function () {
+    var good = 0, empty = 0;
+    cells.forEach(function (inp) {
+      var want = SOL[+inp.dataset.r][+inp.dataset.c];
+      if (!inp.value) { empty++; inp.className = ""; }
+      else if (inp.value === want) { good++; inp.className = "ok"; }
+      else inp.className = "bad";
+    });
+    var m = $("xmsg");
+    if (good === cells.length) { m.textContent = "Solved! Nicely done."; m.className = "msg ok"; }
+    else { m.textContent = good + " of " + cells.length + " right" + (empty ? ", " + empty + " still empty." : ". Red squares are off."); m.className = "msg"; }
+  });
+  $("xreveal").addEventListener("click", function () {
+    cells.forEach(function (inp) { inp.value = SOL[+inp.dataset.r][+inp.dataset.c]; inp.className = "ok"; });
+    $("xmsg").textContent = "Revealed. Try a fresh one later."; $("xmsg").className = "msg";
+  });
+  $("xclear").addEventListener("click", function () {
+    cells.forEach(function (inp) { inp.value = ""; inp.className = ""; });
+    $("xmsg").textContent = ""; cells[0].focus();
+  });
+
+  /* ---------- shape match ---------- */
+  var SHAPES = [["circle", "#00274c"], ["sq", "#e0a800"], ["tri", "#2b8a8a"], ["dia", "#c2578a"], ["hex", "#d9822b"], ["ring", "#7b5cc4"]];
+  var mem = $("mem"), first = null, lock = false, moves = 0, found = 0;
+  var mb = get("ideahubMemBest"); if (mb) $("mbest").textContent = mb;
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function deal() {
+    mem.innerHTML = ""; first = null; lock = false; moves = 0; found = 0;
+    $("mmoves").textContent = "0"; $("mmsg").textContent = ""; $("mmsg").className = "msg";
+    shuffle(SHAPES.concat(SHAPES)).forEach(function (s, i) {
+      var b = document.createElement("button"); b.className = "card"; b.type = "button";
+      b.setAttribute("aria-label", "Card " + (i + 1)); b.dataset.k = s[0]; b.dataset.c = s[1];
+      b.addEventListener("click", function () { flip(b); });
+      mem.appendChild(b);
+    });
+  }
+  function face(b) { b.innerHTML = '<span class="sh ' + b.dataset.k + '" style="--c:' + b.dataset.c + '"></span>'; b.classList.add("up"); b.setAttribute("aria-label", "Shape: " + b.dataset.k); }
+  function back(b) { b.innerHTML = ""; b.classList.remove("up"); }
+  function flip(b) {
+    if (lock || b.classList.contains("up") || b.classList.contains("done")) return;
+    face(b);
+    if (!first) { first = b; return; }
+    moves++; $("mmoves").textContent = moves;
+    if (first.dataset.k === b.dataset.k) {
+      first.classList.add("done"); b.classList.add("done"); first = null; found++;
+      if (found === SHAPES.length) {
+        var best = +get("ideahubMemBest") || 0, m = $("mmsg");
+        if (!best || moves < best) { put("ideahubMemBest", moves); $("mbest").textContent = moves; m.textContent = "All six pairs in " + moves + " moves. New best!"; }
+        else m.textContent = "All six pairs in " + moves + " moves.";
+        m.className = "msg ok";
+      }
+    } else {
+      lock = true; var a = first; first = null;
+      setTimeout(function () { back(a); back(b); lock = false; }, 800);
+    }
+  }
+  $("mnew").addEventListener("click", deal); deal();
+
+  /* ---------- maize flash ---------- */
+  var rb = $("react"), rstate = "idle", rtimer = null, rstart = 0, rbest = +get("ideahubReactBest") || 0;
+  if (rbest) $("rmsg").textContent = "Best so far: " + rbest + " ms";
+  rb.addEventListener("click", function () {
+    if (rstate === "idle") {
+      rstate = "wait"; rb.className = "react wait"; rb.textContent = "Wait for maize...";
+      rtimer = setTimeout(function () { rstate = "go"; rb.className = "react go"; rb.textContent = "TAP!"; rstart = performance.now(); }, 1000 + Math.random() * 3000);
+    } else if (rstate === "wait") {
+      clearTimeout(rtimer); rstate = "idle"; rb.className = "react"; rb.textContent = "Too early. Tap to try again.";
+    } else if (rstate === "go") {
+      var ms = Math.round(performance.now() - rstart); rstate = "idle"; rb.className = "react"; rb.textContent = ms + " ms. Tap to go again.";
+      if (!rbest || ms < rbest) { rbest = ms; put("ideahubReactBest", ms); $("rmsg").textContent = "New best: " + ms + " ms"; $("rmsg").className = "msg ok"; }
+      else { $("rmsg").textContent = "Best so far: " + rbest + " ms"; $("rmsg").className = "msg"; }
+    }
+  });
+})();
+</script>
+</body>
+</html>

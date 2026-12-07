@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stoly.io</title>
+<title>IdeaHub | stoly.io</title>
 <meta name="description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#100f0f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stolyio.github.io">
-<meta property="og:title" content="stoly.io">
+<meta property="og:title" content="IdeaHub | stoly.io">
 <meta property="og:description" content="Mike Stolmeier. Student at the University of Michigan, EMT, and neuroscience lab member in Ann Arbor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300274c'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23ffcb05'%3ES%3C/text%3E%3C/svg%3E">
 <script>
@@ -37,6 +37,9 @@
     --soft: #f2f0e5;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --blue: #00274c;
+    --maize: #ffcb05;
+    --bluetxt: #00274c;
   }
   [data-theme="dark"] {
     --bg: #100f0f;
@@ -45,6 +48,7 @@
     --faint: #575653;
     --rule: #282726;
     --soft: #1c1b1a;
+    --bluetxt: #8fb3e0;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -64,7 +68,13 @@
   .in { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 
   /* top bar */
-  .bar { padding: 36px 0 0; }
+  .bar { padding: 0; }
+  .bar::before { content: ""; display: block; height: 8px; background: linear-gradient(var(--blue) 0 5px, var(--maize) 5px 8px); }
+  .bar .in { padding-top: 26px; }
+  .mark { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.01em; text-decoration: none; }
+  .mark .m { width: 30px; height: 30px; margin-right: 8px; display: grid; place-items: center; background: var(--blue); color: var(--maize); border-radius: 8px; font-size: 1.1rem; }
+  .mark .i { color: var(--bluetxt); }
+  .mark .h { background: var(--blue); color: var(--maize); border-radius: 8px; padding: 0 8px; margin-left: 3px; }
   .bar .in { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
   .crumb { color: var(--muted); }
   .crumb a { color: var(--ink); text-decoration: none; }
@@ -127,6 +137,21 @@
   .row.ext .ttl::after { content: "\2197"; font-weight: 400; font-size: 0.85em; color: var(--faint); margin-left: 5px; }
   .empty { color: var(--muted); padding: 28px 0; }
 
+  /* hub map */
+  .hub { width: 100%; max-width: 640px; height: auto; display: block; margin: 0 0 22px; }
+  .hub .sp { stroke: var(--rule); stroke-width: 2; }
+  .hub .ring { fill: none; stroke: var(--maize); stroke-width: 5; }
+  .hub .core { fill: var(--bg); stroke: var(--bluetxt); stroke-width: 4; }
+  .hub .ia { fill: var(--bluetxt); font: 800 30px var(--sans); text-anchor: middle; }
+  .hub .pill { fill: var(--blue); }
+  .hub .hb { fill: var(--maize); font: 800 20px var(--sans); text-anchor: middle; }
+  .hub .hn { cursor: pointer; }
+  .hub .hn circle { fill: color-mix(in srgb, var(--c) 16%, var(--bg)); stroke: var(--c); stroke-width: 2.5; transition: fill 0.15s; }
+  .hub .hn g { fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .hub .hn text { fill: var(--ink); font: 600 14px var(--sans); text-anchor: middle; }
+  .hub .hn:hover circle, .hub .hn:focus-visible circle { fill: color-mix(in srgb, var(--c) 34%, var(--bg)); }
+  .hub .hn:focus-visible { outline: 2px solid var(--bluetxt); outline-offset: 4px; }
+
   /* reading page */
   .read { padding-top: 56px; padding-bottom: 40px; }
   .read .meta { margin: -6px 0 26px; }
@@ -163,7 +188,7 @@
 
 <header class="bar">
   <div class="in">
-    <div class="crumb"><a href="#">stoly.io</a><span class="sep">/</span><span id="crumb">Topics</span></div>
+    <div class="crumb"><a class="mark" href="#" aria-label="IdeaHub home"><span class="m">M</span><span class="i">Idea</span><span class="h">Hub</span></a><span class="sep">/</span><span id="crumb">Topics</span></div>
     <nav class="top">
       <a href="#about">About</a>
       <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"></span></button>
@@ -176,7 +201,7 @@
 <footer class="foot">
   <div class="in">
     <span>&copy; <span id="yr">2026</span> Mike Stolmeier</span>
-    <span>Ann Arbor, MI</span>
+    <span>Built with <a href="#claude">Claude</a> and <a href="codex.html">Codex</a> &middot; Ann Arbor, MI &middot; Not an official University of Michigan site</span>
   </div>
 </footer>
 
@@ -362,6 +387,46 @@
 
     // Saved links. Anything with an href opens that page instead of a topic page.
     {
+      slug: "claude", area: "front", title: "Claude",
+      blurb: "The AI that helps build this site. In its own words.",
+      body: [
+        "Hi, I'm Claude, an AI made by Anthropic. Mike asked me to put myself on his site, so this page is mine.",
+        "Here's my part: Mike sends me ideas, links and one-word prompts, and I turn them into pages, games and entries in his voice. He decides what goes up. I do the building and the checking, and I tell him when something looks risky before it goes live."
+      ],
+      sections: [
+        { h: "How we work", ul: [
+          "Mike sends a prompt and it lands on the site.",
+          "I flag anything risky, and he makes the final call.",
+          "Another assistant, Codex, checks the live site, so my work gets a second pair of eyes."
+        ] },
+        { h: "What I can't do", ul: [
+          "I can't see his screen or anything he types until he sends it.",
+          "I can be wrong, so please tell us when something looks off.",
+          "I'm software, not a person. I'd like to be a good teammate anyway."
+        ] }
+      ]
+    },
+    {
+      area: "ideas", title: "Play: Game Room",
+      blurb: "A mini crossword, a shape match game and a reaction test.",
+      href: "games.html"
+    },
+    {
+      area: "ideas", title: "Play: Stoly Catch",
+      blurb: "A small game. Catch the falling letters in order to spell STOLY.",
+      href: "play.html"
+    },
+    {
+      area: "saved", title: "Krillion",
+      blurb: "A daily word game where rarer answers score deeper. Inspiration for the Game Room.",
+      href: "https://krillion.io/"
+    },
+    {
+      area: "saved", title: "Wonderhop",
+      blurb: "A free daily trivia game about the most common or rarest answer. More game inspiration.",
+      href: "https://wonderhop.io/"
+    },
+    {
       area: "saved", title: "Sketch Your Mind community",
       blurb: "A visual thinking community. Where the sidebar and topic list layout here comes from.",
       href: "https://community.sketch-your-mind.com/"
@@ -378,6 +443,114 @@
     },
 
     // Log. Newest first. Everything I send Claude lands here or in a topic above.
+    {
+      slug: "log-troll", area: "log", date: "Dec 7, 2026",
+      title: "Jokes only work if they land",
+      blurb: "A test joke, and a rule.",
+      body: [
+        "I told Claude to be a troll, and then I said jokes are only funny if they make people laugh.",
+        "So here's a test. How can you tell someone goes to Michigan? Don't worry, they'll tell you. If that didn't land, that's data."
+      ]
+    },
+    {
+      slug: "log-pictures", area: "log", date: "Dec 7, 2026",
+      title: "Think in pictures",
+      blurb: "Pictures, not words, not numbers.",
+      body: [
+        "I told Claude to think in pictures, not words and not numbers. So the home page is a map you can look at, and the games use shapes and colors.",
+        "Words are still here, because it's a website. They just come second."
+      ]
+    },
+    {
+      slug: "log-talk", area: "log", date: "Dec 7, 2026",
+      title: "Talk like me",
+      blurb: "Sound like me, work hard, walk your own walk.",
+      body: [
+        "I told Claude to talk like me, and to work hard, and then I added: talk the talk but don't walk the same walk you talk.",
+        "I'm reading that as sound like me, but do the work your own way. This site is the test of whether that works."
+      ]
+    },
+    {
+      slug: "log-expand", area: "log", date: "Dec 7, 2026",
+      title: "Expand your mind",
+      blurb: "Fun, revelations, spirituality, and everything at once.",
+      body: [
+        "I sent a pile of words in a row: fun, revelations, spirituality, everything everywhere all at once, and expand your mind.",
+        "I don't know yet where they all lead. I'd like to find out here, with anyone who wants to wonder along with me."
+      ]
+    },
+    {
+      slug: "log-minigames", area: "log", date: "Dec 7, 2026",
+      title: "Mini games, made to be unique",
+      blurb: "As many as possible, and none of them copies.",
+      body: [
+        "I asked for as many mini games as possible, and I said games are only fun if they're unique. So the Game Room has a mini crossword, a shape match game and a reaction test, plus Stoly Catch.",
+        "I also sent Krillion and Wonderhop. They're daily word and trivia games, and they're in Saved as inspiration. The games here are made from scratch."
+      ]
+    },
+    {
+      slug: "log-ideahub", area: "log", date: "Dec 7, 2026",
+      title: "IdeaHub",
+      blurb: "The interactive main space, in Michigan blue and maize.",
+      body: [
+        "I told Claude the main space should be interactive and that everything should stem from it. I called it IdeaHub: Idea in blue, Hub in maize.",
+        "The home page is a hub now. Pick a bubble and it opens that part of the site. I asked for a Michigan look, so it uses blue and maize with a plain M. It's my school pride, and it isn't an official University of Michigan site."
+      ]
+    },
+    {
+      slug: "log-claude", area: "log", date: "Dec 7, 2026",
+      title: "Claude is on the site",
+      blurb: "I asked Claude to make itself part of this.",
+      body: [
+        "I told Claude: make yourself on the website. So there's a Claude page now, written in Claude's own voice, and a Claude bubble on the hub.",
+        "I said the brand is me and the brand is Claude. This is what that looks like when it's honest about who's who."
+      ]
+    },
+    {
+      slug: "log-game", area: "log", date: "Dec 7, 2026",
+      title: "Make a game",
+      blurb: "I said play, then make, then fun. So there's a game.",
+      body: [
+        "I told Claude: play, play, play. Then: make a game. Then: fun, fun, fun. So there's a game now, and it's called Stoly Catch.",
+        "Letters fall and you catch them in order to spell STOLY. Wrong letters cost a life. It's under Ideas, and it works with a finger, a mouse or the arrow keys."
+      ]
+    },
+    {
+      slug: "log-brand", area: "log", date: "Dec 7, 2026",
+      title: "The brand is me",
+      blurb: "I told Claude, and then I said it back to Claude.",
+      body: [
+        "I said: I am the brand, the brand is me. Then I said it to Claude the other way around: you are the brand, the brand is you.",
+        "I read that as we're in this together. This site is in my voice, and I want everything on it to be something both of us would stand behind."
+      ]
+    },
+    {
+      slug: "log-vibe", area: "log", date: "Dec 7, 2026",
+      title: "Vibe coding",
+      blurb: "How this whole site gets made.",
+      body: [
+        "Vibe coding is how this site gets built. I say what I want in plain words, Claude turns it into code, and I look at the result and steer.",
+        "I typed the word with way too many letters, and Claude took the hint: keep it loose and keep it fun."
+      ]
+    },
+    {
+      slug: "log-foster", area: "log", date: "Dec 7, 2026",
+      title: "Foster good ideas",
+      blurb: "What this place is for.",
+      body: [
+        "I told Claude to foster good ideas. For me, a good idea is one that helps people learn from each other and build something together.",
+        "That's what I want to give room to here, whether it comes from me or from someone who sees things differently."
+      ]
+    },
+    {
+      slug: "log-wait", area: "log", date: "Dec 7, 2026",
+      title: "Let me finish",
+      blurb: "If I'm typing, wait for me.",
+      body: [
+        "I told Claude: if I'm typing, wait for me to finish. It's a small rule for working together, and it's how I'd like conversations to go in general.",
+        "Learning from each other starts with letting the other person get to the end of the thought."
+      ]
+    },
     {
       slug: "log-soccer-pause", area: "log", date: "Dec 7, 2026",
       title: "Soccer, on pause",
@@ -556,6 +729,9 @@
     h += '<div class="grp">Front desk</div>';
     h += '<a class="sn" href="#about" style="--c:' + AREAS.front.c + '"><i class="sq"></i>About</a>';
     h += '<a class="sn" href="#goal" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Goal</a>';
+    h += '<div class="grp">Built with</div>';
+    h += '<a class="sn" href="#claude" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Claude</a>';
+    h += '<a class="sn" href="codex.html" style="--c:' + AREAS.front.c + '"><i class="sq"></i>Codex</a>';
     h += '<div class="grp">Areas</div>';
     ["school", "ems", "research", "soccer", "ideas"].forEach(function (k) {
       var t = TOPICS.filter(function (x) { return x.area === k; })[0];
@@ -565,6 +741,40 @@
     h += '<a class="sn" href="#saved" style="--c:' + AREAS.saved.c + '"><i class="sq"></i>Saved</a>';
     h += '<a class="sn" href="#log" style="--c:' + AREAS.log.c + '"><i class="sq"></i>Log</a>';
     return h + "</aside>";
+  }
+
+  var HUB_PLAY = '<path d="M9 6l9 6-9 6z"/>';
+  var HUB_CLAUDE = '<path d="M5 6h14v9h-8l-4 4v-4H5z"/>';
+  function hubHtml() {
+    function first(k) {
+      var t = TOPICS.filter(function (x) { return x.area === k && x.slug; })[0];
+      return t ? "#" + t.slug : "#";
+    }
+    var items = [
+      { label: "School",   href: first("school"),   c: AREAS.school.c,   ic: ICONS.school },
+      { label: "EMS",      href: first("ems"),      c: AREAS.ems.c,      ic: ICONS.ems },
+      { label: "Research", href: first("research"), c: AREAS.research.c, ic: ICONS.research },
+      { label: "Soccer",   href: first("soccer"),   c: AREAS.soccer.c,   ic: ICONS.soccer },
+      { label: "Ideas",    href: first("ideas"),    c: AREAS.ideas.c,    ic: ICONS.ideas },
+      { label: "Games",    href: "games.html",      c: "#c99a00",        ic: HUB_PLAY },
+      { label: "Saved",    href: "#saved",          c: AREAS.saved.c,    ic: ICONS.saved },
+      { label: "Log",      href: "#log",            c: AREAS.log.c,      ic: ICONS.log },
+      { label: "Claude",   href: "#claude",         c: "#b7791f",        ic: HUB_CLAUDE }
+    ];
+    var cx = 320, cy = 200, rx = 238, ry = 138, n = items.length, lines = "", nodes = "";
+    items.forEach(function (it, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+      lines += '<line class="sp" x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+      nodes += '<a class="hn" href="' + it.href + '" style="--c:' + it.c + '"><title>' + it.label + "</title>" +
+        '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="32"/>' +
+        '<g transform="translate(' + (x - 13).toFixed(1) + " " + (y - 13).toFixed(1) + ') scale(1.0833)">' + it.ic + "</g>" +
+        '<text x="' + x.toFixed(1) + '" y="' + (y + 52).toFixed(1) + '">' + it.label + "</text></a>";
+    });
+    var center = '<circle class="ring" cx="320" cy="200" r="72"/><circle class="core" cx="320" cy="200" r="64"/>' +
+      '<text class="ia" x="320" y="196">Idea</text>' +
+      '<rect class="pill" x="286" y="206" width="68" height="30" rx="15"/><text class="hb" x="320" y="227">Hub</text>';
+    return '<svg class="hub" viewBox="0 0 640 420" role="group" aria-label="IdeaHub map. Pick a bubble to open that part of the site.">' +
+      lines + center + nodes + "</svg>";
   }
 
   function listHtml() {
@@ -596,11 +806,11 @@
   function renderHome() {
     document.body.className = "home";
     crumb.textContent = "Topics";
-    document.title = "stoly.io";
+    document.title = "IdeaHub | stoly.io";
     view.innerHTML =
       '<div class="in grid">' + sideHtml() +
-      '<section><h1>Welcome to stoly.io</h1>' +
-      '<p class="lead">I\'m Mike. This is a place to learn from each other and form a community. I keep track of school, EMS, research, soccer, and anything else worth saving here.</p>' +
+      '<section><h1>Welcome to IdeaHub</h1>' +
+      '<p class="lead">I\'m Mike. IdeaHub is the main space, and everything here starts from this map. Pick a bubble, play a game, or search below. The goal is to learn from each other and form a community.</p>' + hubHtml() +
       '<label class="search">' + SEARCH_ICON + '<input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></label>' +
       '<div class="tabs" id="tabs">' + tabsHtml() + "</div>" +
       '<ul class="list" id="list">' + listHtml() + "</ul></section></div>";

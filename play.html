@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stoly Catch</title>
+<meta name="description" content="A small game. Catch the falling letters in order to spell STOLY.">
+<meta name="theme-color" content="#fffcf0">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #fffcf0; --ink: #1c1b1a; --muted: #6f6e69; --rule: #e6e4d9; --soft: #f2f0e5;
+    --maize: #ffcb05; --blue: #00274c;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] { --bg: #100f0f; --ink: #cecdc3; --muted: #878580; --rule: #282726; --soft: #1c1b1a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.5;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  main { width: 100%; max-width: 420px; }
+  h1 { font-size: 1.4rem; margin: 4px 0 2px; }
+  .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 12px; }
+  .word { display: flex; gap: 8px; margin: 0 0 10px; }
+  .word span {
+    width: 36px; height: 40px; display: grid; place-items: center;
+    border: 2px solid var(--rule); border-radius: 8px; font-weight: 700; font-size: 1.2rem;
+    color: var(--faint, var(--muted));
+  }
+  .word span.done { background: var(--maize); border-color: var(--blue); color: var(--blue); }
+  .hud { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; }
+  canvas {
+    width: 100%; height: auto; display: block; touch-action: none;
+    border: 1px solid var(--rule); border-radius: 12px; background: var(--bg);
+  }
+  .help { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
+  a { color: inherit; }
+  .back { display: inline-block; margin-top: 16px; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stoly Catch</h1>
+  <p class="sub">Catch the letters in order to spell STOLY.</p>
+  <div class="word" id="word" aria-label="Word progress"></div>
+  <div class="hud">
+    <span>Score <b id="score">0</b></span>
+    <span>Lives <b id="lives">3</b></span>
+    <span>Best <b id="best">0</b></span>
+  </div>
+  <canvas id="c" aria-label="Game board"></canvas>
+  <p class="help">Move your finger, mouse or arrow keys. Catch the next letter. Wrong letters cost a life. Press space or tap to start.</p>
+  <a class="back" href="./">&larr; Back to stoly.io</a>
+</main>
+<script>
+(function () {
+  var root = document.documentElement, t = "";
+  try { t = localStorage.getItem("theme") || ""; } catch (e) {}
+  if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+  if (t) root.setAttribute("data-theme", t);
+
+  var WORD = "STOLY", W = 360, H = 540, PAD_Y = H - 44;
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var elScore = document.getElementById("score"), elLives = document.getElementById("lives"),
+      elBest = document.getElementById("best"), elWord = document.getElementById("word");
+  var best = 0;
+  try { best = +localStorage.getItem("stolyCatchBest") || 0; } catch (e) {}
+  elBest.textContent = best;
+
+  var tiles = [];
+  for (var i = 0; i < WORD.length; i++) {
+    var sp = document.createElement("span"); sp.textContent = WORD[i];
+    elWord.appendChild(sp); tiles.push(sp);
+  }
+
+  var DECOYS = "ABCDEFGHIJKMNPQRUVWXZ";
+  var s;
+  function reset() {
+    s = { x: W / 2, w: 76, items: [], score: 0, lives: 3, idx: 0, speed: 110, gap: 0.9,
+          timer: 0, over: false, started: false, words: 0, left: false, right: false, flash: 0 };
+    hud();
+  }
+  function hud() {
+    elScore.textContent = s.score; elLives.textContent = s.lives;
+    for (var i = 0; i < tiles.length; i++) tiles[i].className = i < s.idx ? "done" : "";
+  }
+  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+
+  function spawn() {
+    var want = WORD[s.idx], ch;
+    if (Math.random() < 0.4) ch = want;
+    else {
+      do { ch = Math.random() < 0.3 ? WORD[Math.floor(Math.random() * WORD.length)] : DECOYS[Math.floor(Math.random() * DECOYS.length)]; }
+      while (ch === want);
+    }
+    s.items.push({ x: 24 + Math.random() * (W - 48), y: -20, ch: ch, v: s.speed + Math.random() * 40 });
+  }
+
+  function end() {
+    s.over = true;
+    if (s.score > best) {
+      best = s.score; elBest.textContent = best;
+      try { localStorage.setItem("stolyCatchBest", String(best)); } catch (e) {}
+    }
+  }
+
+  function step(dt) {
+    if (!s.started || s.over) return;
+    var dir = (s.right ? 1 : 0) - (s.left ? 1 : 0);
+    s.x = Math.max(s.w / 2, Math.min(W - s.w / 2, s.x + dir * 320 * dt));
+    s.timer -= dt;
+    if (s.timer <= 0) { spawn(); s.timer = s.gap; }
+    for (var i = s.items.length - 1; i >= 0; i--) {
+      var it = s.items[i]; it.y += it.v * dt;
+      if (it.y >= PAD_Y - 8 && it.y <= PAD_Y + 14 && Math.abs(it.x - s.x) < s.w / 2 + 8) {
+        s.items.splice(i, 1);
+        if (it.ch === WORD[s.idx]) {
+          s.idx++; s.score += 1;
+          if (s.idx === WORD.length) {
+            s.idx = 0; s.score += 10; s.words++;
+            s.speed += 14; s.gap = Math.max(0.45, 0.9 - s.words * 0.06);
+          }
+        } else { s.lives--; s.flash = 0.25; if (s.lives <= 0) { s.lives = 0; end(); } }
+        hud();
+      } else if (it.y > H + 24) s.items.splice(i, 1);
+    }
+    if (s.flash > 0) s.flash -= dt;
+  }
+
+  function text(str, x, y, size, color, align) {
+    ctx.font = "700 " + size + "px " + css("--sans");
+    ctx.fillStyle = color; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.fillText(str, x, y);
+  }
+
+  function draw() {
+    var bg = css("--bg"), ink = css("--ink"), soft = css("--soft"), rule = css("--rule"),
+        maize = css("--maize"), blue = css("--blue");
+    ctx.fillStyle = s.flash > 0 ? "rgba(190,60,60,0.18)" : bg;
+    ctx.fillRect(0, 0, W, H);
+    if (s.flash > 0) { ctx.fillStyle = bg; ctx.globalAlpha = 0.82; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    var want = WORD[s.idx];
+    s.items.forEach(function (it) {
+      var hot = it.ch === want;
+      ctx.beginPath(); ctx.arc(it.x, it.y, 17, 0, 6.2832);
+      ctx.fillStyle = hot ? maize : soft; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = hot ? blue : rule; ctx.stroke();
+      text(it.ch, it.x, it.y + 1, 18, hot ? blue : ink);
+    });
+    ctx.fillStyle = maize; ctx.strokeStyle = blue; ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(s.x - s.w / 2, PAD_Y, s.w, 16, 8);
+    else ctx.rect(s.x - s.w / 2, PAD_Y, s.w, 16);
+    ctx.fill(); ctx.stroke();
+    if (!s.started) {
+      text("Stoly Catch", W / 2, H / 2 - 20, 28, ink);
+      text("Tap or press space to start", W / 2, H / 2 + 16, 16, css("--muted"));
+    } else if (s.over) {
+      text("Game over", W / 2, H / 2 - 28, 28, ink);
+      text("Score " + s.score + (s.score >= best && s.score > 0 ? "  (best!)" : ""), W / 2, H / 2 + 6, 18, ink);
+      text("Tap or press space to play again", W / 2, H / 2 + 38, 16, css("--muted"));
+    }
+  }
+
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    step(dt); draw(); requestAnimationFrame(frame);
+  }
+
+  function begin() {
+    if (!s.started || s.over) { var keepX = s.x; reset(); s.x = keepX; s.started = true; hud(); }
+  }
+  function moveTo(clientX) {
+    var r = cv.getBoundingClientRect();
+    s.x = Math.max(s.w / 2, Math.min(W - s.w / 2, (clientX - r.left) / r.width * W));
+  }
+  cv.addEventListener("pointerdown", function (e) { begin(); moveTo(e.clientX); });
+  cv.addEventListener("pointermove", function (e) { if (s.started && !s.over) moveTo(e.clientX); });
+  window.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === " " || k === "Enter") { e.preventDefault(); begin(); }
+    else if (k === "ArrowLeft" || k === "a" || k === "A") { s.left = true; e.preventDefault(); }
+    else if (k === "ArrowRight" || k === "d" || k === "D") { s.right = true; e.preventDefault(); }
+  });
+  window.addEventListener("keyup", function (e) {
+    var k = e.key;
+    if (k === "ArrowLeft" || k === "a" || k === "A") s.left = false;
+    if (k === "ArrowRight" || k === "d" || k === "D") s.right = false;
+  });
+
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
