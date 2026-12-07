@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hub Catch</title>
 <meta name="description" content="A small game. Catch the falling letters in order to spell IDEAHUB.">
-<meta name="theme-color" content="#fffcf0">
+<meta name="theme-color" content="#ffcb05">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
@@ -39,6 +39,23 @@
   .help { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
   a { color: inherit; }
   .back { display: inline-block; margin-top: 16px; font-size: 0.95rem; }
+
+  /* strictly maize and blue */
+  :root { --bg: #ffcb05; --ink: #00274c; --muted: #00274c; --faint: #00274c; --rule: #00274c; --soft: #ffcb05; --bluetxt: #00274c; --blue: #00274c; --maize: #ffcb05; }
+  [data-theme="dark"] { --bg: #00274c; --ink: #ffcb05; --muted: #ffcb05; --faint: #ffcb05; --rule: #ffcb05; --soft: #00274c; --bluetxt: #ffcb05; --blue: #ffcb05; --maize: #00274c; }
+  body::before { height: 14px; background: var(--ink); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .mark .i { color: var(--ink); }
+  .mark .h { background: var(--ink); color: var(--bg); }
+  h1 { border-bottom-color: var(--ink); color: var(--ink); }
+  h2 { border-top-style: dashed; }
+  button { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  input::placeholder { color: var(--ink); opacity: 1; }
+
+  .word span { border-color: var(--ink); color: var(--ink); }
+  .word span.done { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  canvas { border: 2px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -142,18 +159,17 @@
   function draw() {
     var bg = css("--bg"), ink = css("--ink"), soft = css("--soft"), rule = css("--rule"),
         maize = css("--maize"), blue = css("--blue");
-    ctx.fillStyle = s.flash > 0 ? "rgba(190,60,60,0.18)" : bg;
+    ctx.fillStyle = s.flash > 0 ? blue : bg;
     ctx.fillRect(0, 0, W, H);
-    if (s.flash > 0) { ctx.fillStyle = bg; ctx.globalAlpha = 0.82; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     var want = WORD[s.idx];
     s.items.forEach(function (it) {
       var hot = it.ch === want;
       ctx.beginPath(); ctx.arc(it.x, it.y, 17, 0, 6.2832);
-      ctx.fillStyle = hot ? maize : soft; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = hot ? blue : rule; ctx.stroke();
-      text(it.ch, it.x, it.y + 1, 18, hot ? blue : ink);
+      ctx.fillStyle = hot ? blue : bg; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = blue; ctx.stroke();
+      text(it.ch, it.x, it.y + 1, 18, hot ? maize : ink);
     });
-    ctx.fillStyle = maize; ctx.strokeStyle = blue; ctx.lineWidth = 3;
+    ctx.fillStyle = blue; ctx.strokeStyle = blue; ctx.lineWidth = 3;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(s.x - s.w / 2, PAD_Y, s.w, 16, 8);
     else ctx.rect(s.x - s.w / 2, PAD_Y, s.w, 16);

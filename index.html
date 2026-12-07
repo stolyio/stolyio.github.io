@@ -10,8 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IdeaHub">
-<meta name="theme-color" content="#fffcf0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#100f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffcb05" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#00274c" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IdeaHub">
 <meta property="og:description" content="IdeaHub. Ideas, games and notes from someone who wants to learn from other people.">
@@ -47,7 +47,7 @@
     --faint: #575653;
     --rule: #282726;
     --soft: #1c1b1a;
-    --bluetxt: #8fb3e0;
+    --bluetxt: #ffcb05;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -202,6 +202,56 @@
   .foot { background: var(--blue); color: var(--maize); margin-top: 56px; padding: 26px 0; border-top: 6px solid var(--maize); }
   .foot a { color: var(--maize); }
   a:focus-visible, button:focus-visible, input:focus-visible { outline-color: var(--maize); }
+
+  /* strictly maize and blue */
+  :root { --bg: #ffcb05; --ink: #00274c; --muted: #00274c; --faint: #00274c; --rule: #00274c; --soft: #ffcb05; --bluetxt: #00274c; --blue: #00274c; --maize: #ffcb05; }
+  [data-theme="dark"] { --bg: #00274c; --ink: #ffcb05; --muted: #ffcb05; --faint: #ffcb05; --rule: #ffcb05; --soft: #00274c; --bluetxt: #ffcb05; --blue: #ffcb05; --maize: #00274c; }
+  body::before { height: 14px; background: var(--ink); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .mark .i { color: var(--ink); }
+  .mark .h { background: var(--ink); color: var(--bg); }
+  h1 { border-bottom-color: var(--ink); color: var(--ink); }
+  h2 { border-top-style: dashed; }
+  button { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  input::placeholder { color: var(--ink); opacity: 1; }
+
+  .bar::before { height: 14px; background: var(--ink); }
+  .sn, .tile, .row, .chip, .hub .hn { --c: var(--ink) !important; }
+  .crumb a, .top a { color: var(--ink); }
+  .sn:hover, .sn.on { background: var(--ink); color: var(--bg); }
+  .sn:hover .sq, .sn.on .sq { background: var(--bg); }
+  .tabs { border-bottom-style: dashed; }
+  .tabs button { background: none; color: var(--ink); border: 0; border-bottom: 3px solid transparent; }
+  .tabs button.on { color: var(--ink); border-bottom: 3px solid var(--ink); }
+  .row { border-bottom-style: dashed; }
+  .tile { background: transparent; border: 2px solid var(--ink); color: var(--ink); }
+  .row:hover { background: var(--ink); color: var(--bg); }
+  .row:hover .tile { border-color: var(--bg); color: var(--bg); }
+  .row:hover .bl, .row:hover .chip { color: var(--bg); }
+  .row:hover .chip i { background: var(--bg); }
+  .row:hover .ttl { text-decoration-color: var(--bg); }
+  .search { border: 2px solid var(--ink); }
+  .search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+  .switch { border: 2px solid var(--ink); background: var(--bg); }
+  .switch .knob { background: var(--ink); }
+  .hub .sp { stroke: var(--ink); stroke-dasharray: 1 9; stroke-linecap: round; }
+  .hub .ring { stroke: var(--ink); stroke-dasharray: 1 10; stroke-linecap: round; }
+  .hub .core { fill: var(--bg); stroke: var(--ink); }
+  .hub .ia { fill: var(--ink); }
+  .hub .pill { fill: var(--ink); }
+  .hub .hb { fill: var(--bg); }
+  .hub .hn circle { fill: var(--bg); stroke: var(--ink); }
+  .hub .hn:hover circle, .hub .hn:focus-visible circle { fill: var(--ink); }
+  .hub .hn:hover g, .hub .hn:focus-visible g { stroke: var(--bg); }
+  .hub .hn:hover g *, .hub .hn:focus-visible g * { fill: var(--bg) !important; }
+  .hub .hn g path[style] { fill: var(--ink) !important; }
+  .hub .hn:focus-visible { outline-color: var(--ink); }
+  .xdel, .mng button { background: var(--ink); color: var(--bg); border: 2px solid var(--ink); }
+  .mng { background: var(--bg); border: 2px solid var(--ink); }
+  .list li.gone { opacity: 1; text-decoration: line-through; }
+  .foot { background: var(--ink); color: var(--bg); border-top: 0; }
+  .foot a { color: var(--bg); }
 </style>
 </head>
 <body class="home">
@@ -238,10 +288,10 @@
   ];
 
   var AREAS = {
-    front: { label: "Front desk", c: "#c99a00" },
-    ideas: { label: "Ideas",      c: "#2a5a9e" },
-    saved: { label: "Saved",      c: "#c99a00" },
-    log:   { label: "Log",        c: "#2a5a9e" }
+    front: { label: "Front desk", c: "#ffcb05" },
+    ideas: { label: "Ideas",      c: "#00274c" },
+    saved: { label: "Saved",      c: "#ffcb05" },
+    log:   { label: "Log",        c: "#00274c" }
   };
 
   // Each topic becomes a page at /#slug
@@ -415,6 +465,15 @@
     },
 
     // Log. Newest first.
+    {
+      slug: "log-colors", area: "log", date: "Dec 7, 2026",
+      title: "Bleu lace",
+      blurb: "Two colors, and nothing else.",
+      body: [
+        "I sent two words, bleu lace, and then: make the website only, only, only maize and blue.",
+        "So now it is. In light mode the page is maize with blue writing, and dark mode flips them. Every button, game and picture uses just those two colors, with no grays in between."
+      ]
+    },
     {
       slug: "log-humble", area: "log", date: "Dec 7, 2026",
       title: "Humble",
@@ -726,16 +785,16 @@
   function sideHtml() {
     var h = '<aside class="side"><a class="sn on" href="#">Topics</a>';
     h += '<div class="grp">Front desk</div>';
-    h += '<a class="sn" href="#about" style="--c:#c99a00"><i class="sq"></i>About</a>';
-    h += '<a class="sn" href="#goal" style="--c:#2a5a9e"><i class="sq"></i>Goal</a>';
+    h += '<a class="sn" href="#about" style="--c:#ffcb05"><i class="sq"></i>About</a>';
+    h += '<a class="sn" href="#goal" style="--c:#00274c"><i class="sq"></i>Goal</a>';
     h += '<div class="grp">Areas</div>';
-    h += '<a class="sn" href="#app-1" style="--c:#2a5a9e"><i class="sq"></i>Ideas</a>';
-    h += '<a class="sn" href="games.html" style="--c:#c99a00"><i class="sq"></i>Games</a>';
-    h += '<a class="sn" href="music.html" style="--c:#2a5a9e"><i class="sq"></i>Music</a>';
-    h += '<a class="sn" href="mindspace.html" style="--c:#2a5a9e"><i class="sq"></i>Mindspace</a>';
+    h += '<a class="sn" href="#app-1" style="--c:#00274c"><i class="sq"></i>Ideas</a>';
+    h += '<a class="sn" href="games.html" style="--c:#ffcb05"><i class="sq"></i>Games</a>';
+    h += '<a class="sn" href="music.html" style="--c:#00274c"><i class="sq"></i>Music</a>';
+    h += '<a class="sn" href="mindspace.html" style="--c:#00274c"><i class="sq"></i>Mindspace</a>';
     h += '<div class="grp">Library</div>';
-    h += '<a class="sn" href="#saved" style="--c:#2a5a9e"><i class="sq"></i>Saved</a>';
-    h += '<a class="sn" href="#log" style="--c:#c99a00"><i class="sq"></i>Log</a>';
+    h += '<a class="sn" href="#saved" style="--c:#00274c"><i class="sq"></i>Saved</a>';
+    h += '<a class="sn" href="#log" style="--c:#ffcb05"><i class="sq"></i>Log</a>';
     return h + "</aside>";
   }
 
@@ -745,14 +804,14 @@
   var HUB_GOAL = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>';
   function hubHtml() {
     var items = [
-      { label: "About",  href: "#about",     c: "#c99a00", ic: ICONS.front },
-      { label: "Ideas",  href: "#app-1",     c: "#2a5a9e", ic: ICONS.ideas },
-      { label: "Games",  href: "games.html", c: "#c99a00", ic: HUB_PLAY },
-      { label: "Music",  href: "music.html", c: "#2a5a9e", ic: HUB_MUSIC },
-      { label: "Mindspace", href: "mindspace.html", c: "#c99a00", ic: HUB_MIND },
-      { label: "Saved",  href: "#saved",     c: "#2a5a9e", ic: ICONS.saved },
-      { label: "Log",    href: "#log",       c: "#c99a00", ic: ICONS.log },
-      { label: "Goal",   href: "#goal",      c: "#2a5a9e", ic: HUB_GOAL }
+      { label: "About",  href: "#about",     c: "#ffcb05", ic: ICONS.front },
+      { label: "Ideas",  href: "#app-1",     c: "#00274c", ic: ICONS.ideas },
+      { label: "Games",  href: "games.html", c: "#ffcb05", ic: HUB_PLAY },
+      { label: "Music",  href: "music.html", c: "#00274c", ic: HUB_MUSIC },
+      { label: "Mindspace", href: "mindspace.html", c: "#ffcb05", ic: HUB_MIND },
+      { label: "Saved",  href: "#saved",     c: "#00274c", ic: ICONS.saved },
+      { label: "Log",    href: "#log",       c: "#ffcb05", ic: ICONS.log },
+      { label: "Goal",   href: "#goal",      c: "#00274c", ic: HUB_GOAL }
     ];
     var cx = 320, cy = 200, rx = 238, ry = 138, n = items.length, lines = "", nodes = "";
     items.forEach(function (it, i) {
